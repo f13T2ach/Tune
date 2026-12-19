@@ -1,5 +1,6 @@
 using Microsoft.Extensions.DependencyInjection;
 using System.Windows.Controls;
+using Tune.ExtendView.Hosting;
 using Tune.ViewModel;
 
 namespace Tune.Appearance
@@ -17,6 +18,7 @@ namespace Tune.Appearance
             {
                 DataContext =
                                 App.Services.GetRequiredService<MainViewModel>();
+                ExtendViews.Attach(App.Services.GetRequiredService<ExtendViewPluginManager>());
             }
         }
     }

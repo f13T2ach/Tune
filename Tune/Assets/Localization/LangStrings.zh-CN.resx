@@ -330,6 +330,63 @@
   <data name="CategoryAbout" xml:space="preserve">
     <value>关于</value>
   </data>
+  <data name="CategoryPlugins" xml:space="preserve">
+    <value>扩展插件</value>
+  </data>
+  <data name="PluginInstall" xml:space="preserve">
+    <value>安装插件</value>
+  </data>
+  <data name="PluginStoreHint" xml:space="preserve">
+    <value>ExtendView 页面来自 .tuneplugin 插件包，安装或卸载后立即生效。</value>
+  </data>
+  <data name="PluginUninstall" xml:space="preserve">
+    <value>卸载选中插件</value>
+  </data>
+  <data name="CategoryDeveloperTools" xml:space="preserve">
+    <value>开发工具</value>
+  </data>
+  <data name="DeveloperWebImport" xml:space="preserve">
+    <value>导入 WebView 插件</value>
+  </data>
+  <data name="DeveloperLlmSupport" xml:space="preserve">
+    <value>LLM 支持</value>
+  </data>
+  <data name="DeveloperDebug" xml:space="preserve">
+    <value>调试</value>
+  </data>
+  <data name="PluginImportWebTitle" xml:space="preserve">
+    <value>安装 WebView2 插件</value>
+  </data>
+  <data name="PluginImportWebHint" xml:space="preserve">
+    <value>选择包含 plugin.json 与网页资源的 .zip 插件包，安装后其 ExView 与应用页面立即生效，无需重启 Tune。</value>
+  </data>
+  <data name="PluginImportWebButton" xml:space="preserve">
+    <value>选择 Web 插件包…</value>
+  </data>
+  <data name="PluginMcpTitle" xml:space="preserve">
+    <value>本地 MCP 服务器</value>
+  </data>
+  <data name="PluginMcpEnable" xml:space="preserve">
+    <value>启用 MCP 服务器</value>
+  </data>
+  <data name="PluginMcpPort" xml:space="preserve">
+    <value>本机监听端口</value>
+  </data>
+  <data name="PluginMcpApply" xml:space="preserve">
+    <value>应用 MCP 配置</value>
+  </data>
+  <data name="PluginMcpHint" xml:space="preserve">
+    <value>仅监听 127.0.0.1。LLM 工具可安装插件、管理插件生命周期、导航插件页面、切换调试开关，并通过 DevTools 检查 WebView2。</value>
+  </data>
+  <data name="PluginDebugEnable" xml:space="preserve">
+    <value>启用调试</value>
+  </data>
+  <data name="PluginDebugHint" xml:space="preserve">
+    <value>启用后，在 Tune 中按 F12 可为当前 ExView 或插件应用页面打开 WebView2 开发者工具；按 Esc 退出插件应用页面并返回宿主页面。</value>
+  </data>
+  <data name="PluginCopyConfig" xml:space="preserve">
+    <value>复制客户端配置</value>
+  </data>
   <data name="CategoryGeneral" xml:space="preserve">
     <value>通用</value>
   </data>

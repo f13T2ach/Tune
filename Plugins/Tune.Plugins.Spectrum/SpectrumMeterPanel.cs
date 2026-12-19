@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using System.Windows;
 using System.Windows.Media;
 
-namespace Tune.Appearance.ExtendView
+namespace Tune.Plugins.Spectrum
 {
     public class SpectrumMeterPanel : FrameworkElement
     {

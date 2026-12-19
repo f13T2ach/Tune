@@ -1,0 +1,14 @@
+{
+  "id": "tune.extendview.loudness",
+  "name": "Peak Meter",
+  "version": "1.0.0",
+  "description": "Stereo loudness bars, peaks and output limiter controls on an isolated plugin page.",
+  "author": "Tune",
+  "apiVersion": 1,
+  "entryAssembly": "Tune.Plugins.Loudness.dll",
+  "entryType": "Tune.Plugins.Loudness.LoudnessPlugin",
+  "page": {
+    "title": "PEAK METER",
+    "order": 20
+  }
+}

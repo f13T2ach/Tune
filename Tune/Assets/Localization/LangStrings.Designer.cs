@@ -160,6 +160,79 @@ namespace Tune.Assets.Localization {
                 return ResourceManager.GetString("CategoryAbout", resourceCulture);
             }
         }
+
+        /// <summary>Looks up the localized Plugins settings category name.</summary>
+        public static string CategoryPlugins {
+            get {
+                return ResourceManager.GetString("CategoryPlugins", resourceCulture);
+            }
+        }
+
+        /// <summary>Looks up the localized install-plugin button label.</summary>
+        public static string PluginInstall {
+            get {
+                return ResourceManager.GetString("PluginInstall", resourceCulture);
+            }
+        }
+
+        /// <summary>Looks up the localized plugin store hint.</summary>
+        public static string PluginStoreHint {
+            get {
+                return ResourceManager.GetString("PluginStoreHint", resourceCulture);
+            }
+        }
+
+        /// <summary>Looks up the localized uninstall-plugin button label.</summary>
+        public static string PluginUninstall {
+            get {
+                return ResourceManager.GetString("PluginUninstall", resourceCulture);
+            }
+        }
+
+        /// <summary>Looks up the localized developer-tools settings category.</summary>
+        public static string CategoryDeveloperTools => ResourceManager.GetString("CategoryDeveloperTools", resourceCulture);
+
+        /// <summary>Looks up the localized WebView plugin import tab.</summary>
+        public static string DeveloperWebImport => ResourceManager.GetString("DeveloperWebImport", resourceCulture);
+
+        /// <summary>Looks up the localized LLM support tab.</summary>
+        public static string DeveloperLlmSupport => ResourceManager.GetString("DeveloperLlmSupport", resourceCulture);
+
+        /// <summary>Looks up the localized debug tab.</summary>
+        public static string DeveloperDebug => ResourceManager.GetString("DeveloperDebug", resourceCulture);
+
+        /// <summary>Looks up the localized WebView import title.</summary>
+        public static string PluginImportWebTitle => ResourceManager.GetString("PluginImportWebTitle", resourceCulture);
+
+        /// <summary>Looks up the localized WebView import explanation.</summary>
+        public static string PluginImportWebHint => ResourceManager.GetString("PluginImportWebHint", resourceCulture);
+
+        /// <summary>Looks up the localized WebView import button.</summary>
+        public static string PluginImportWebButton => ResourceManager.GetString("PluginImportWebButton", resourceCulture);
+
+        /// <summary>Looks up the localized MCP section title.</summary>
+        public static string PluginMcpTitle => ResourceManager.GetString("PluginMcpTitle", resourceCulture);
+
+        /// <summary>Looks up the localized MCP enable label.</summary>
+        public static string PluginMcpEnable => ResourceManager.GetString("PluginMcpEnable", resourceCulture);
+
+        /// <summary>Looks up the localized MCP port label.</summary>
+        public static string PluginMcpPort => ResourceManager.GetString("PluginMcpPort", resourceCulture);
+
+        /// <summary>Looks up the localized MCP apply button.</summary>
+        public static string PluginMcpApply => ResourceManager.GetString("PluginMcpApply", resourceCulture);
+
+        /// <summary>Looks up the localized MCP capability hint.</summary>
+        public static string PluginMcpHint => ResourceManager.GetString("PluginMcpHint", resourceCulture);
+
+        /// <summary>Looks up the localized debug enable label.</summary>
+        public static string PluginDebugEnable => ResourceManager.GetString("PluginDebugEnable", resourceCulture);
+
+        /// <summary>Looks up the localized debug explanation.</summary>
+        public static string PluginDebugHint => ResourceManager.GetString("PluginDebugHint", resourceCulture);
+
+        /// <summary>Looks up the localized copy-client-config button.</summary>
+        public static string PluginCopyConfig => ResourceManager.GetString("PluginCopyConfig", resourceCulture);
         
         /// <summary>
         ///   查找类似 Audio 的本地化字符串。

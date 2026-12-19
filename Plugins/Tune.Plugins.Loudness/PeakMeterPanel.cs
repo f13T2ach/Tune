@@ -4,7 +4,7 @@ using System.Windows;
 using System.Windows.Documents;
 using System.Windows.Media;
 
-namespace Tune.Appearance.ExtendView
+namespace Tune.Plugins.Loudness
 {
     public class PeakMeterPanel : FrameworkElement
     {

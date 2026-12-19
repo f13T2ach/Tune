@@ -7,4 +7,9 @@
   </Folder>
   <Project Path="Tune/Tune.csproj" />
   <Project Path="Tune.Tests/Tune.Tests.csproj" />
+  <Project Path="Tune.ExtendView.Contracts/Tune.ExtendView.Contracts.csproj" />
+  <Project Path="Tune.ExtendView.Widgets/Tune.ExtendView.Widgets.csproj" />
+  <Project Path="Plugins/Tune.Plugins.JogWheel/Tune.Plugins.JogWheel.csproj" />
+  <Project Path="Plugins/Tune.Plugins.Loudness/Tune.Plugins.Loudness.csproj" />
+  <Project Path="Plugins/Tune.Plugins.Spectrum/Tune.Plugins.Spectrum.csproj" />
 </Solution>

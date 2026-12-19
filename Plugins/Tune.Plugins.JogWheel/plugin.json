@@ -1,0 +1,14 @@
+{
+  "id": "tune.extendview.jogwheel",
+  "name": "DDJ-1000 Jog Wheel",
+  "version": "1.0.0",
+  "description": "A jog wheel driven by the playback state published through the ExtendView contract.",
+  "author": "Tune",
+  "apiVersion": 1,
+  "entryAssembly": "Tune.Plugins.JogWheel.dll",
+  "entryType": "Tune.Plugins.JogWheel.JogWheelPlugin",
+  "page": {
+    "title": "DDJ-1000 WHEEL",
+    "order": 10
+  }
+}

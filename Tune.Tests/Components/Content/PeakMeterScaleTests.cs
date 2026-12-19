@@ -1,4 +1,4 @@
-using Tune.Appearance.ExtendView;
+using Tune.Plugins.Loudness;
 using Xunit;
 
 namespace Tune.Tests.Components.Content

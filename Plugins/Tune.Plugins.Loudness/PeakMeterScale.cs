@@ -1,6 +1,6 @@
 using System;
 
-namespace Tune.Appearance.ExtendView
+namespace Tune.Plugins.Loudness
 {
     /// <summary>Which colour band a level falls into, from the loudest down.</summary>
     public enum PeakMeterBand

@@ -3,10 +3,16 @@ using System.Windows;
 using Tune.Appearance;
 using Tune.Assets.Localization;
 using Tune.Client.Controllers;
+using Tune.Client.ExtendView;
 using Tune.Client.Logger;
 using Tune.Client.Presenters;
+using Tune.DeveloperTools;
+using Tune.DeveloperTools.Mcp;
 using Tune.Engine;
 using Tune.Engine.Effects;
+using Tune.ExtendView.Contracts;
+using Tune.ExtendView.Hosting;
+using Tune.ExtendView.WebHosting;
 using Tune.Helpers;
 using Tune.Helpers.Localization;
 using Tune.Persistence.PlaylistStorage;
@@ -55,8 +61,32 @@ namespace Tune
                 services.AddSingleton<MusicDisplayPresenter>();
                 services.AddSingleton<MusicLyricPresenter>();
                 services.AddSingleton<AudioLevelPresenter>();
-        services.AddSingleton<Tune.Client.Tasks.TaskRegister>();
-        services.AddSingleton<Tune.Client.Presenters.WheelPresenter>();
+                services.AddSingleton<Tune.Client.Tasks.TaskRegister>();
+
+                // Narrow adapters are the only objects crossing into the ExtendView plugin boundary.
+                services.AddSingleton<IAudioLevels>(sp => sp.GetRequiredService<AudioLevelPresenter>());
+                services.AddSingleton<AudioOutputLimiterService>();
+                services.AddSingleton<IAudioOutputLimiter>(sp => sp.GetRequiredService<AudioOutputLimiterService>());
+                services.AddSingleton<PlaybackStatusService>();
+                services.AddSingleton<IPlaybackStatus>(sp => sp.GetRequiredService<PlaybackStatusService>());
+                services.AddSingleton<PluginNavigationService>();
+                services.AddSingleton<IPluginNavigationFactory>(sp => sp.GetRequiredService<PluginNavigationService>());
+                services.AddSingleton<ExtendViewContext>();
+                services.AddSingleton<IExtendViewContext>(sp => sp.GetRequiredService<ExtendViewContext>());
+
+                services.AddSingleton(new DeveloperToolsOptionsStore(DeveloperToolsOptionsStore.DefaultFilePath));
+                services.AddSingleton<DeveloperToolsService>();
+                services.AddSingleton<IUiDispatcher, WpfUiDispatcher>();
+                services.AddSingleton<TuneMcpTools>();
+                services.AddSingleton<McpServerController>();
+                services.AddSingleton<WebView2EnvironmentProvider>();
+                services.AddSingleton<WebView2DebugService>();
+                services.AddSingleton<IWebViewPluginRenderer, WebView2PluginRenderer>();
+                services.AddSingleton(sp => new ExtendViewPluginManager(
+                    ExtendViewPluginManager.GetDefaultStoreDirectory(),
+                    ExtendViewPluginManager.GetDefaultBundledDirectory(),
+                    sp.GetRequiredService<IExtendViewContext>(),
+                    sp.GetRequiredService<IWebViewPluginRenderer>()));
 
                 services.AddSingleton<MusicPlaybackController>();
 
@@ -110,7 +140,17 @@ namespace Tune
 
                 // The meters read the level of the chain, which is the end of the audio path.
                 Services.GetRequiredService<AudioLevelPresenter>()
-                    .Attach(Services.GetRequiredService<IAudioPlayerEngine>(), Services.GetRequiredService<IAudioEffectChain>());
+                    .Attach(Services.GetRequiredService<IAudioPlayerEngine>());
+
+                // Push the stored limiter values into the effect chain before any plugin is loaded.
+                Services.GetRequiredService<AudioOutputLimiterService>();
+
+                // Surface bundled-package activation failures in the regular application log.
+                foreach (string error in Services.GetRequiredService<ExtendViewPluginManager>().StartupErrors)
+                    LoggerHelper.LogError("ExtendView startup: " + error, null, nameof(OnStartup));
+
+                // Start the loopback MCP endpoint when the developer enabled it in a previous run.
+                await Services.GetRequiredService<McpServerController>().ApplySettingsAsync();
 
 
                 // Register loadable services
@@ -134,6 +174,19 @@ namespace Tune
 
         protected override void OnExit(ExitEventArgs e)
         {
+            try
+            {
+                Task.Run(async () =>
+                {
+                    if (Services != null)
+                        await Services.GetRequiredService<McpServerController>().DisposeAsync();
+                }).Wait(TimeSpan.FromSeconds(2));
+            }
+            catch
+            {
+                // Process shutdown still closes the Kestrel socket if graceful disposal times out.
+            }
+
             Services?.GetRequiredService<IAudioPlayerEngine>()?.Unload();
             // LoadableServicesManager.
             base.OnExit(e);

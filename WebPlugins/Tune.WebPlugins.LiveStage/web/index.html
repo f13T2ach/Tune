@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Live Stage</title>
+  <link rel="stylesheet" href="theme.css">
+  <style>
+    body { padding: clamp(16px, 4vh, 32px) clamp(18px, 4vw, 38px); }
+    .stage { height: 100%; display: grid; grid-template-rows: auto 1fr auto; gap: 16px; }
+    header { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
+    h1 { margin: 4px 0 0; font-size: clamp(25px, 4.4vh, 38px); line-height: 1; letter-spacing: -0.035em; }
+    .status { text-align: right; }
+    .status strong { display: block; font-size: clamp(15px, 2.4vh, 21px); }
+    .hero { display: grid; grid-template-columns: 1.1fr 1fr; gap: 15px; min-height: 0; align-items: stretch; }
+    .card { border: 1px solid var(--line); border-radius: 14px; background: linear-gradient(145deg, rgba(255,255,255,.055), rgba(255,255,255,.015)); padding: 14px 16px; min-height: 0; }
+    .now { display: flex; flex-direction: column; justify-content: space-between; }
+    .playstate { display: flex; align-items: center; gap: 10px; }
+    .dot { width: 13px; height: 13px; border-radius: 50%; background: var(--muted); transition: 180ms; }
+    .playing .dot { background: var(--lime); box-shadow: 0 0 18px var(--lime); }
+    .playstate span { font-size: clamp(24px, 4.2vh, 36px); font-weight: 700; letter-spacing: -0.03em; }
+    .readout { display: grid; gap: 8px; }
+    .readout-row { display: grid; grid-template-columns: 34px 1fr 68px; gap: 8px; align-items: center; font-size: 12px; }
+    .readout-row output { text-align: right; font-variant-numeric: tabular-nums; color: #d9e5f2; }
+    .spectrum { display: flex; align-items: flex-end; gap: 4px; height: 62px; margin-top: 10px; }
+    .spectrum i { flex: 1; min-width: 3px; height: 4%; border-radius: 3px 3px 1px 1px; background: linear-gradient(to top, var(--cyan), var(--lime)); opacity: .88; transition: height 65ms linear; }
+    .limiter { display: flex; justify-content: space-between; align-items: center; margin-top: 9px; font-size: 12px; color: var(--muted); }
+    footer { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+    .hint { font-size: 11px; line-height: 1.45; max-width: 58%; }
+    .actions { display: flex; gap: 8px; }
+  </style>
+</head>
+<body>
+  <main class="stage">
+    <header>
+      <div>
+        <div class="eyebrow">WEBVIEW2 · EXTENDVIEW</div>
+        <h1>LIVE STAGE</h1>
+      </div>
+      <div class="status">
+        <span class="pill">HOST BRIDGE ONLINE</span>
+        <strong id="clockState" class="muted" style="margin-top:8px">WAITING FOR STATE</strong>
+      </div>
+    </header>
+
+    <section class="hero">
+      <div class="card now" id="nowCard">
+        <div>
+          <div class="eyebrow">PLAYBACK</div>
+          <div class="playstate" style="margin-top:12px"><i class="dot"></i><span id="playText">PAUSED</span></div>
+        </div>
+        <div>
+          <div class="muted" style="font-size:12px;margin-bottom:10px">LIVE OUTPUT LEVELS · dBFS</div>
+          <div class="readout">
+            <div class="readout-row"><span>L</span><div class="meter-track"><div id="leftFill" class="meter-fill"></div></div><output id="leftValue">−∞</output></div>
+            <div class="readout-row"><span>R</span><div class="meter-track"><div id="rightFill" class="meter-fill"></div></div><output id="rightValue">−∞</output></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center">
+          <div class="eyebrow">SPECTRUM</div><span id="clipBadge" class="pill">CLEAN</span>
+        </div>
+        <div id="spectrum" class="spectrum"></div>
+        <div class="limiter"><span>OUTPUT LIMITER</span><strong id="limiterText">—</strong></div>
+      </div>
+    </section>
+
+    <footer>
+      <div class="hint muted">Esc exits plugin application pages. F12 opens DevTools for this page when debugging is enabled in Tune.</div>
+      <div class="actions">
+        <button class="action" id="refreshButton">Refresh state</button>
+        <button class="action primary" id="openAppButton">Open Web Console ↗</button>
+      </div>
+    </footer>
+  </main>
+
+  <script src="tune-bridge.js"></script>
+  <script>
+    const spectrum = document.getElementById('spectrum');
+    for (let i = 0; i < 16; i++) spectrum.appendChild(document.createElement('i'));
+    const bars = [...spectrum.children];
+    const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
+    const dbToPercent = db => clamp((db + 60) / 60 * 100, 0, 100);
+    const formatDb = db => !Number.isFinite(db) || db <= -59.9 ? '−∞' : db.toFixed(1);
+
+    TuneBridge.subscribe(state => {
+      document.getElementById('nowCard').classList.toggle('playing', state.playback.isPlaying);
+      document.getElementById('playText').textContent = state.playback.isPlaying ? 'PLAYING' : 'PAUSED';
+      document.getElementById('clockState').textContent = state.playback.isPlaying ? 'SIGNAL LIVE' : 'STANDBY';
+      document.getElementById('clockState').classList.toggle('muted', !state.playback.isPlaying);
+      document.getElementById('leftFill').style.width = dbToPercent(state.levels.leftLevel) + '%';
+      document.getElementById('rightFill').style.width = dbToPercent(state.levels.rightLevel) + '%';
+      document.getElementById('leftValue').textContent = formatDb(state.levels.leftLevel);
+      document.getElementById('rightValue').textContent = formatDb(state.levels.rightLevel);
+      const clip = document.getElementById('clipBadge');
+      clip.textContent = state.levels.isClipping ? 'CLIP' : 'CLEAN';
+      clip.style.color = state.levels.isClipping ? 'var(--red)' : '';
+      const bands = state.levels.spectrumBands || [];
+      bars.forEach((bar, index) => {
+        const db = bands[index] ?? -60;
+        bar.style.height = Math.max(4, dbToPercent(db)) + '%';
+      });
+      document.getElementById('limiterText').textContent = state.limiter.isOutputLimited
+        ? `ON · ${state.limiter.outputLimitDecibels.toFixed(0)} dB`
+        : 'OFF';
+    });
+
+    document.getElementById('refreshButton').addEventListener('click', () => TuneBridge.refresh());
+    document.getElementById('openAppButton').addEventListener('click', () => TuneBridge.navigate('console'));
+  </script>
+</body>
+</html>

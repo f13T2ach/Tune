@@ -330,6 +330,63 @@
   <data name="CategoryAbout" xml:space="preserve">
     <value>About</value>
   </data>
+  <data name="CategoryPlugins" xml:space="preserve">
+    <value>Plugins</value>
+  </data>
+  <data name="PluginInstall" xml:space="preserve">
+    <value>INSTALL PLUGIN</value>
+  </data>
+  <data name="PluginStoreHint" xml:space="preserve">
+    <value>ExtendView pages are installed from .tuneplugin packages. Installing or uninstalling takes effect immediately.</value>
+  </data>
+  <data name="PluginUninstall" xml:space="preserve">
+    <value>UNINSTALL</value>
+  </data>
+  <data name="CategoryDeveloperTools" xml:space="preserve">
+    <value>Developer tools</value>
+  </data>
+  <data name="DeveloperWebImport" xml:space="preserve">
+    <value>Import WebView plugin</value>
+  </data>
+  <data name="DeveloperLlmSupport" xml:space="preserve">
+    <value>LLM support</value>
+  </data>
+  <data name="DeveloperDebug" xml:space="preserve">
+    <value>Debug</value>
+  </data>
+  <data name="PluginImportWebTitle" xml:space="preserve">
+    <value>Install a WebView2 plugin</value>
+  </data>
+  <data name="PluginImportWebHint" xml:space="preserve">
+    <value>Choose a .zip package containing plugin.json and web assets. Its ExView and application pages appear immediately without restarting Tune.</value>
+  </data>
+  <data name="PluginImportWebButton" xml:space="preserve">
+    <value>CHOOSE WEB PLUGIN PACKAGE…</value>
+  </data>
+  <data name="PluginMcpTitle" xml:space="preserve">
+    <value>Local MCP server</value>
+  </data>
+  <data name="PluginMcpEnable" xml:space="preserve">
+    <value>Enable MCP server</value>
+  </data>
+  <data name="PluginMcpPort" xml:space="preserve">
+    <value>Loopback port</value>
+  </data>
+  <data name="PluginMcpApply" xml:space="preserve">
+    <value>APPLY MCP SETTINGS</value>
+  </data>
+  <data name="PluginMcpHint" xml:space="preserve">
+    <value>Binds to 127.0.0.1 only. LLM tools can install plugins, manage their lifecycle, navigate plugin pages, toggle debugging, and inspect WebView2 through DevTools.</value>
+  </data>
+  <data name="PluginDebugEnable" xml:space="preserve">
+    <value>Enable debugging</value>
+  </data>
+  <data name="PluginDebugHint" xml:space="preserve">
+    <value>When enabled, press F12 in Tune to open WebView2 Developer Tools for the current ExView or plugin application page. Press Esc to leave a plugin application page and return to the host.</value>
+  </data>
+  <data name="PluginCopyConfig" xml:space="preserve">
+    <value>COPY CLIENT CONFIG</value>
+  </data>
   <data name="CategoryGeneral" xml:space="preserve">
     <value>General</value>
   </data>

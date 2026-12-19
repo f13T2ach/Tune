@@ -1,0 +1,15 @@
+<UserControl x:Class="Tune.ExtendView.Widgets.LampButton"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Name="Root"
+             Height="57"
+             MinWidth="60"
+             Background="Transparent"
+             Focusable="True"
+             IsTabStop="True">
+    <Grid>
+        <Border x:Name="BackgroundBorder" Background="White" Padding="12,0"/>
+        <TextBlock x:Name="ContentText" Margin="12,0,12,0" Text="BUTTON" Foreground="Black"
+                   FontWeight="SemiBold" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+    </Grid>
+</UserControl>

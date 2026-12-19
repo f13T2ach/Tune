@@ -1,4 +1,5 @@
 using System.Collections.ObjectModel;
+using System.Collections.Specialized;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Markup;
@@ -27,7 +28,7 @@ namespace Tune.Components.Content
         {
             InitializeComponent();
 
-            Pages.CollectionChanged += (_, _) => ShowCurrent();
+            Pages.CollectionChanged += OnPagesChanged;
         }
 
         /// <summary>Gets the panels, in the order they are shown.</summary>
@@ -58,6 +59,13 @@ namespace Tune.Components.Content
         private void Previous_Click(object sender, RoutedEventArgs e) => CurrentIndex--;
 
         private void Next_Click(object sender, RoutedEventArgs e) => CurrentIndex++;
+
+        /// <summary>Keeps the selected page valid when plugins are installed or removed at runtime.</summary>
+        private void OnPagesChanged(object? sender, NotifyCollectionChangedEventArgs e)
+        {
+            _currentIndex = Math.Clamp(_currentIndex, 0, Math.Max(0, Pages.Count - 1));
+            ShowCurrent();
+        }
 
         /// <summary>
         /// Puts the current page in place and brings the header and both triangles up to date,

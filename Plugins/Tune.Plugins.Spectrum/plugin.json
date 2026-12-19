@@ -1,0 +1,14 @@
+{
+  "id": "tune.extendview.spectrum",
+  "name": "Spectrum",
+  "version": "1.0.0",
+  "description": "A live FFT spectrum view rendered entirely inside a removable ExtendView package.",
+  "author": "Tune",
+  "apiVersion": 1,
+  "entryAssembly": "Tune.Plugins.Spectrum.dll",
+  "entryType": "Tune.Plugins.Spectrum.SpectrumPlugin",
+  "page": {
+    "title": "SPECTRUM",
+    "order": 30
+  }
+}

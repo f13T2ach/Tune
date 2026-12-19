@@ -1,0 +1,23 @@
+{
+  "id": "tune.web.livestage",
+  "name": "Live Stage (WebView2 sample)",
+  "version": "1.0.0",
+  "description": "A packaged WebView2 ExtendView with a live host bridge and a full application page.",
+  "author": "Tune",
+  "apiVersion": 1,
+  "type": "web",
+  "web": {
+    "entry": "web/index.html",
+    "pages": [
+      {
+        "id": "console",
+        "title": "WEB CONSOLE",
+        "entry": "web/console.html"
+      }
+    ]
+  },
+  "page": {
+    "title": "LIVE STAGE",
+    "order": 40
+  }
+}

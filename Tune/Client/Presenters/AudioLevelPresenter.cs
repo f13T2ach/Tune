@@ -3,6 +3,7 @@ using System.Windows.Threading;
 
 using CommunityToolkit.Mvvm.ComponentModel;
 using Tune.Engine.Audio;
+using Tune.ExtendView.Contracts;
 
 namespace Tune.Client.Presenters
 {
@@ -16,7 +17,7 @@ namespace Tune.Client.Presenters
     /// speeds on purpose: the bar follows every block, while the average band and the clip
     /// indicator only change when a window closes.
     /// </remarks>
-    public partial class AudioLevelPresenter : ObservableObject
+    public partial class AudioLevelPresenter : ObservableObject, IAudioLevels
     {
         /// <summary>What silence reads as, so the meter never works with infinity.</summary>
         public const double SilenceDecibels = MeteringSampleProvider.SilenceDecibels;
@@ -46,14 +47,6 @@ namespace Tune.Client.Presenters
         [ObservableProperty]
         private bool _isClipping;
 
-        /// <summary>Gets or sets the output ceiling in decibels; zero leaves the sound alone.</summary>
-        [ObservableProperty]
-        private double _outputLimitDecibels = Tune.Local.TuneSettings.Default.OutputLimitDb;
-
-        /// <summary>Gets or sets a value indicating whether the output is limited.</summary>
-        [ObservableProperty]
-        private bool _isOutputLimited = Tune.Local.TuneSettings.Default.OutputLimitEnabled;
-
         /// <summary>The loudest left peak of the last sampling window, which colours the clip strip.</summary>
         [ObservableProperty]
         private double _leftWindowPeak = SilenceDecibels;
@@ -78,11 +71,41 @@ namespace Tune.Client.Presenters
             _dispatcher = Dispatcher.CurrentDispatcher;
         }
 
+        /// <inheritdoc/>
+        double IAudioLevels.LeftLevel => LeftLevel;
+
+        /// <inheritdoc/>
+        double IAudioLevels.RightLevel => RightLevel;
+
+        /// <inheritdoc/>
+        double IAudioLevels.LeftAverage => LeftAverage;
+
+        /// <inheritdoc/>
+        double IAudioLevels.RightAverage => RightAverage;
+
+        /// <inheritdoc/>
+        double IAudioLevels.LeftPeak => LeftPeak;
+
+        /// <inheritdoc/>
+        double IAudioLevels.RightPeak => RightPeak;
+
+        /// <inheritdoc/>
+        double IAudioLevels.LeftWindowPeak => LeftWindowPeak;
+
+        /// <inheritdoc/>
+        double IAudioLevels.RightWindowPeak => RightWindowPeak;
+
+        /// <inheritdoc/>
+        bool IAudioLevels.IsClipping => IsClipping;
+
+        /// <inheritdoc/>
+        IReadOnlyList<float> IAudioLevels.SpectrumBands => SpectrumBands;
+
         /// <summary>
         /// Takes the levels from the given source, replacing any earlier one. Passing null stops
         /// the listening, which is what an unloaded player should do.
         /// </summary>
-        public void Attach(IAudioLevelSource? source, Tune.Engine.Effects.IAudioEffectChain? chain = null)
+        public void Attach(IAudioLevelSource? source)
         {
             if (_source != null)
                 _source.LevelReported -= OnLevelReported;
@@ -92,33 +115,6 @@ namespace Tune.Client.Presenters
             if (_source != null)
                 _source.LevelReported += OnLevelReported;
 
-            // The chain is what can actually limit, so the two settings are pushed to it here and
-            // whenever they change.
-            _chain = chain ?? _source as Tune.Engine.Effects.IAudioEffectChain;
-
-            if (_chain != null)
-            {
-                _chain.OutputLimitDecibels = OutputLimitDecibels;
-                _chain.IsOutputLimited = IsOutputLimited;
-            }
-        }
-
-        private Tune.Engine.Effects.IAudioEffectChain? _chain;
-
-        partial void OnOutputLimitDecibelsChanged(double value)
-        {
-            if (_chain != null) _chain.OutputLimitDecibels = value;
-
-            Tune.Local.TuneSettings.Default.OutputLimitDb = value;
-            Tune.Local.TuneSettings.Default.Save();
-        }
-
-        partial void OnIsOutputLimitedChanged(bool value)
-        {
-            if (_chain != null) _chain.IsOutputLimited = value;
-
-            Tune.Local.TuneSettings.Default.OutputLimitEnabled = value;
-            Tune.Local.TuneSettings.Default.Save();
         }
 
         /// <summary>Forgets the highest level so far, which belongs to the track being played.</summary>

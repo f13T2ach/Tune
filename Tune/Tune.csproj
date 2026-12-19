@@ -1,4 +1,4 @@
-﻿<Project Sdk="Microsoft.NET.Sdk">
+<Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
     <OutputType>WinExe</OutputType>
@@ -46,8 +46,6 @@
     <None Remove="Assets\Components\Timeline.png" />
     <None Remove="Assets\Components\TimelineEnd.png" />
     <None Remove="Assets\ExPerview\Ex_Wheel_Perview.png" />
-    <None Remove="Assets\ExResources\Wheel\Ex_Wheel_Inner.png" />
-    <None Remove="Assets\ExResources\Wheel\Ex_Wheel_Outer.png" />
     <None Remove="Assets\Icons\BlankAlbum.png" />
     <None Remove="Assets\Icons\TuneDataBaseIcon.png" />
     <None Remove="Assets\Rajdhani\Rajdhani-Bold.ttf" />
@@ -72,20 +70,39 @@
     </Resource>
     <Resource Include="Assets\Components\Thumb\SliderThumb.png" />
     <Resource Include="Assets\ExPerview\Ex_Wheel_Perview.png" />
-    <Resource Include="Assets\ExResources\Wheel\Ex_Wheel_Inner.png" />
-    <Resource Include="Assets\ExResources\Wheel\Ex_Wheel_Outer.png" />
     <Resource Include="Assets\TuneWallpaper.png" />
   </ItemGroup>
 
   <ItemGroup>
     <PackageReference Include="CommunityToolkit.Mvvm" Version="8.4.2" />
     <PackageReference Include="DevBase.Format" Version="1.7.3" />
-    <PackageReference Include="Microsoft.Extensions.DependencyInjection" Version="10.0.10" />
     <PackageReference Include="Microsoft.Xaml.Behaviors.Wpf" Version="1.1.142" />
+    <PackageReference Include="Microsoft.Web.WebView2" Version="1.0.4314.35" />
     <PackageReference Include="NAudio" Version="3.0.1" />
     <PackageReference Include="Newtonsoft.Json" Version="13.0.4" />
     <PackageReference Include="TagLibSharp" Version="2.3.0" />
     <PackageReference Include="WPFLocalizeExtension" Version="3.10.0" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Tune.ExtendView.Contracts\Tune.ExtendView.Contracts.csproj" />
+    <ProjectReference Include="..\Tune.ExtendView.Widgets\Tune.ExtendView.Widgets.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+    <PackageReference Include="ModelContextProtocol.AspNetCore" Version="2.4.1" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Content Include="BundledPlugins\*.tuneplugin">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+      <CopyToPublishDirectory>PreserveNewest</CopyToPublishDirectory>
+    </Content>
+    <Content Include="SampleWebPlugins\*.zip">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+      <CopyToPublishDirectory>PreserveNewest</CopyToPublishDirectory>
+    </Content>
   </ItemGroup>
 
   <ItemGroup>

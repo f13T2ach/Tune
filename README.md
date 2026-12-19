@@ -35,10 +35,20 @@ dotnet publish Tune/Tune.csproj -c Release -p:PublishProfile=FolderProfile
 ## Interface
 
 The main screen is the player. The buttons along the bottom open the current playlist, the
-playlist library, the sound tools and the settings page. The panel area on the right of the main
-screen shows the extra components available as `ExView`. Two triangles in its corners turn the
-pages, and the header shows the name of the current panel and where it sits in the set. A plugin
-can register an `ExView` to add a page of its own.
+playlist library, the sound tools and the settings page. The panel area on the right shows the
+extra components available as `ExView`. Two triangles in its corners turn the pages, and the
+header shows the name of the current panel and where it sits in the set.
+
+ExtendView pages are real installable plugins, not types wired into the host. The bundled Jog
+Wheel, Peak Meter and Spectrum examples are `.tuneplugin` packages seeded into a new plugin store
+on first run. Open **Settings > Plugins** to install another package or uninstall an existing one;
+both operations take effect immediately without restarting Tune. Plugins can also contribute full
+application pages below their ExtendView title; `Esc` returns to the host page that opened them.
+WebView2 plugins packaged as plain `.zip` archives use the same ExView and application-page experience,
+including a live host bridge. Import the sample from **Settings > Developer tools**, where **LLM
+support** configures the optional loopback MCP server and **Debug** provides the single toggle that
+enables F12 developer tools for the current WebView2 page. See
+[ExtendView plugin guide](docs/extendview-plugins.md) for the package format and build steps.
 
 ## Operations
 
@@ -179,7 +189,9 @@ dotnet publish Tune/Tune.csproj -c Release -p:PublishProfile=FolderProfile
 
 ## 界面
 
-主界面就是播放器。下方按钮分别打开当前歌单、歌单库、声效工具和设置。主界面右侧的面板区展示了可用额外组件 `ExView`。用两角的三角形翻页，标题会显示当前面板的名字和位置。插件可注册一个`ExView`来加入额外组件页面。
+主界面就是播放器。下方按钮分别打开当前歌单、歌单库、声效工具和设置。主界面右侧的面板区展示了可用额外组件 `ExView`。用两角的三角形翻页，标题会显示当前面板的名字和位置。
+
+ExtendView 页面是真正可安装、可卸载的插件，而不是写死在宿主里的类型。Jog Wheel、Peak Meter 和 Spectrum 三个示例都打包为 `.tuneplugin`，首次运行时会复制到新的用户插件库。在 **设置 > 扩展插件** 中可安装、卸载、启用、禁用插件，全部立即生效、无需重启。插件还可在自己的 ExView 内提供应用页面入口，按 `Esc` 可退出应用页面并返回宿主原页面；标题与翻页三角形始终是宿主上层 UI，不会被插件按钮挤占。WebView2 插件是包含网页资源的普通 `.zip` 包，而不是二进制 `.tuneplugin`，拥有同样的 ExView、应用页面和实时宿主数据桥接；示例包可在 **设置 > 开发工具 > 导入 WebView 插件** 中导入。开发工具还包含 **LLM 支持**（本地 MCP 服务器配置）和 **调试**（唯一的“启用调试”开关，开启后按 F12 打开当前 WebView2 页面的开发者工具）。包格式与开发步骤见 [ExtendView 插件指南](docs/extendview-plugins.md)。
 
 ## 操作
 

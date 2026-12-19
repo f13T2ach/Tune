@@ -17,6 +17,10 @@
 
   <ItemGroup>
     <ProjectReference Include="..\Tune\Tune.csproj" />
+    <ProjectReference Include="..\Tune.ExtendView.Contracts\Tune.ExtendView.Contracts.csproj" />
+    <ProjectReference Include="..\Plugins\Tune.Plugins.JogWheel\Tune.Plugins.JogWheel.csproj" />
+    <ProjectReference Include="..\Plugins\Tune.Plugins.Loudness\Tune.Plugins.Loudness.csproj" />
+    <ProjectReference Include="..\Plugins\Tune.Plugins.Spectrum\Tune.Plugins.Spectrum.csproj" />
   </ItemGroup>
 
 </Project>

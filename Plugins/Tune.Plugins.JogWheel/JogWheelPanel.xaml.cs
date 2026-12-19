@@ -1,10 +1,9 @@
 using System.Windows.Controls;
 
-namespace Tune.Appearance.ExtendView
+namespace Tune.Plugins.JogWheel
 {
     /// <summary>
-    /// Shows the jog wheel. The angle comes from the presenter, so the wheel keeps turning while this
-    /// panel is off screen and simply shows the right angle when it comes back.
+    /// Shows the jog wheel. Its data context is the plugin-owned presenter, never the main view model.
     /// </summary>
     public partial class JogWheelPanel : UserControl
     {

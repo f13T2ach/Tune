@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Web Console</title>
+  <link rel="stylesheet" href="theme.css">
+  <style>
+    body { padding: clamp(24px, 4vh, 46px) clamp(28px, 4vw, 64px); display: flex; flex-direction: column; gap: 22px; }
+    header { display: flex; align-items: center; justify-content: space-between; gap: 18px; }
+    h1 { margin: 5px 0 0; font-size: clamp(38px, 7vh, 72px); letter-spacing: -0.055em; line-height: .95; }
+    .content { display: grid; grid-template-columns: 1.15fr .85fr; gap: 20px; flex: 1; min-height: 0; }
+    .panel { border: 1px solid var(--line); border-radius: 18px; padding: 22px; background: linear-gradient(145deg, rgba(255,255,255,.06), rgba(255,255,255,.018)); overflow: hidden; }
+    .stats { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin-top: 16px; }
+    .stat { border: 1px solid var(--line); border-radius: 12px; padding: 13px 15px; background: rgba(0,0,0,.14); }
+    .stat small { color: var(--muted); font-size: 11px; letter-spacing: .1em; }
+    .stat strong { display: block; margin-top: 4px; font-size: clamp(23px, 4vh, 38px); font-variant-numeric: tabular-nums; }
+    .big-spectrum { display: flex; align-items: flex-end; gap: 7px; height: 47%; margin-top: 20px; }
+    .big-spectrum i { flex: 1; min-width: 5px; height: 4%; border-radius: 4px 4px 1px 1px; background: linear-gradient(to top, var(--cyan), var(--lime)); transition: height 70ms linear; }
+    pre { margin: 14px 0 0; padding: 16px; border-radius: 12px; border: 1px solid var(--line); background: #090c11; color: #c7e9ff; font: 13px/1.65 ui-monospace, "Cascadia Code", Consolas, monospace; white-space: pre-wrap; }
+    footer { display: flex; justify-content: space-between; align-items: center; gap: 20px; }
+  </style>
+</head>
+<body>
+  <header>
+    <div>
+      <div class="eyebrow">PLUGIN APPLICATION PAGE · ESC TO EXIT</div>
+      <h1>WEB CONSOLE</h1>
+    </div>
+    <button class="action primary" id="exitButton" style="font-size:18px;padding:12px 20px">← Back to Tune <span style="opacity:.6;font-weight:400">Esc</span></button>
+  </header>
+
+  <section class="content">
+    <div class="panel">
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <div><div class="eyebrow">HOST TELEMETRY</div><h2 style="margin:5px 0 0;font-size:25px">Live bridge snapshot</h2></div>
+        <span id="statePill" class="pill">LIVE</span>
+      </div>
+      <div class="stats">
+        <div class="stat"><small>PLAYBACK</small><strong id="play">—</strong></div>
+        <div class="stat"><small>PLAYLIST REVISION</small><strong id="revision">—</strong></div>
+        <div class="stat"><small>LEFT PEAK · dBFS</small><strong id="left">—</strong></div>
+        <div class="stat"><small>RIGHT PEAK · dBFS</small><strong id="right">—</strong></div>
+        <div class="stat"><small>OUTPUT LIMITER</small><strong id="limiter">—</strong></div>
+        <div class="stat"><small>ROUTED FROM</small><strong id="origin" style="font-size:21px">—</strong></div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="eyebrow">SPECTRUM BANDS</div>
+      <div id="spectrum" class="big-spectrum"></div>
+      <div class="eyebrow" style="margin-top:19px">WEB PLUGIN API</div>
+      <pre>window.tuneHost.navigate('console');
+window.tuneHost.requestState();
+window.tuneHost.exit();
+
+// F12: DevTools when Tune debugging is on
+// Esc: leave this plugin application page</pre>
+    </div>
+  </section>
+
+  <footer>
+    <div class="muted" style="font-size:13px">Served from the installed package through an isolated WebView2 virtual host. No network assets.</div>
+    <button class="action" id="refreshButton">Request fresh state</button>
+  </footer>
+
+  <script src="tune-bridge.js"></script>
+  <script>
+    const spectrum = document.getElementById('spectrum');
+    for (let i = 0; i < 16; i++) spectrum.appendChild(document.createElement('i'));
+    const bars = [...spectrum.children];
+    const format = value => Number.isFinite(value) && value > -59.9 ? value.toFixed(1) : '−∞';
+    TuneBridge.subscribe(state => {
+      document.getElementById('play').textContent = state.playback.isPlaying ? 'PLAYING' : 'PAUSED';
+      document.getElementById('revision').textContent = String(state.playback.playlistRevision);
+      document.getElementById('left').textContent = format(state.levels.leftLevel);
+      document.getElementById('right').textContent = format(state.levels.rightLevel);
+      document.getElementById('limiter').textContent = state.limiter.isOutputLimited
+        ? `ON · ${state.limiter.outputLimitDecibels.toFixed(0)} dB` : 'OFF';
+      document.getElementById('origin').textContent = `${state.pluginId} :: ${state.pageId}`;
+      const bands = state.levels.spectrumBands || [];
+      bars.forEach((bar, index) => {
+        const db = bands[index] ?? -60;
+        bar.style.height = Math.max(4, Math.min(100, (db + 60) / 60 * 100)) + '%';
+      });
+    });
+    document.getElementById('exitButton').addEventListener('click', () => TuneBridge.exit());
+    document.getElementById('refreshButton').addEventListener('click', () => TuneBridge.refresh());
+  </script>
+</body>
+</html>

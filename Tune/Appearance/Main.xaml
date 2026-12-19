@@ -10,7 +10,7 @@
       xmlns:converters="clr-namespace:Tune.Helpers.ValueConverters"
       xmlns:components="clr-namespace:Tune.Components"
       xmlns:content="clr-namespace:Tune.Components.Content"
-      xmlns:extend="clr-namespace:Tune.Appearance.ExtendView"
+      xmlns:extend="clr-namespace:Tune.ExtendView.Hosting"
       xmlns:effects="clr-namespace:Tune.Engine.Effects"
       xmlns:i="http://schemas.microsoft.com/xaml/behaviors"
       mc:Ignorable="d" 
@@ -239,12 +239,8 @@
                         </Grid.RowDefinitions>
                         <!--Right Up Content-->
                         <Grid Grid.Row="0" Margin="10">
-                            <!--Panel switcher; the samples are placeholders until the panels are built-->
-                            <content:PanelSwitcher x:Name="ControlArea">
-                                <extend:JogWheelPanel content:PanelSwitcher.PageTitle="DDJ-1000 WHEEL"/>
-                                <extend:PeakMeterView content:PanelSwitcher.PageTitle="PEAK METER"/>
-                                <extend:SpectrumMeterView content:PanelSwitcher.PageTitle="SPECTRUM"/>
-                            </content:PanelSwitcher>
+                            <!-- ExtendView pages come from installed plugin packages; the main page knows none of them. -->
+                            <extend:ExtendViewHost x:Name="ExtendViews"/>
                         </Grid>
                         <!--Right Down Content-->
                         <Grid Grid.Row="1">
