@@ -266,6 +266,10 @@ namespace Tune.Tests.ExtendView.Hosting
                 Button[] pagerButtons = Descendants(switcher).OfType<Button>().ToArray();
                 Assert.Equal(2, pagerButtons.Length);
                 Assert.DoesNotContain(pagerButtons, button => Equals(button.Content, "PEAK METER LAB"));
+                var header = Assert.IsType<TextBlock>(switcher.FindName("PART_Header"));
+                var presenter = Assert.IsType<ContentPresenter>(switcher.FindName("PART_Presenter"));
+                Assert.All(pagerButtons, button => Assert.Equal(Grid.GetRow(header), Grid.GetRow(button)));
+                Assert.NotEqual(Grid.GetRow(presenter), Grid.GetRow(pagerButtons[0]));
                 Assert.Single(manager.ActivePages[1].ApplicationPages);
 
                 string[] labels = Descendants((DependencyObject)manager.ActivePages[1].View)

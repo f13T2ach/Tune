@@ -35,10 +35,12 @@ archives in `BundledPlugins` and writes an initialization marker, so uninstallin
 plugin is persistent. Disabled and broken entries remain visible in the plugin list; a broken entry
 carries its activation error and can still be uninstalled or reloaded after repair.
 
-Page turning is host chrome and owns the top layer: the title and two corner triangles are never
-replaced or displaced by plugin content. Plugins that expose application pages place their own
-entry controls inside their ExView below that chrome. For example, the Loudness ExView has a `LAB`
-button in its own bottom control row, and Live Stage has an in-page `Open Web Console` button.
+Page turning is host chrome and owns the top layer: the title and both triangles share one dedicated
+header row above the page content, so a native WebView2 HWND cannot cover the corner controls. The
+header is never replaced or displaced by plugin content. Plugins that expose application pages place
+their own entry controls inside their ExView below that chrome. For example, the Loudness ExView
+has a `LAB` button in its own bottom control row, and Live Stage has an in-page `Open Web Console`
+button.
 Clicking either mounts the plugin-owned view in the main page container. `Esc` leaves plugin
 application navigation and restores the host page that was showing before. If the owning plugin is
 disabled, reloaded, or uninstalled while its application page is mounted, the shell immediately

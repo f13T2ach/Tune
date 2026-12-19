@@ -68,10 +68,10 @@
         <!-- Pages are turned by the two triangles; the left one tells where you are, the right
              one tells how many there are. -->
         <Button x:Name="PART_Previous"
-                Grid.Row="1"
+                Grid.Row="0"
                 Style="{StaticResource TriangleButton}"
                 HorizontalAlignment="Left"
-                VerticalAlignment="Top"
+                VerticalAlignment="Center"
                 Click="Previous_Click">
             <Grid Width="38" Height="38">
                 <Path Data="M0,0 L76,0 L0,76 Z" Fill="White" Stretch="Fill"/>
@@ -86,10 +86,10 @@
         </Button>
 
         <Button x:Name="PART_Next"
-                Grid.Row="1"
+                Grid.Row="0"
                 Style="{StaticResource TriangleButton}"
                 HorizontalAlignment="Right"
-                VerticalAlignment="Top"
+                VerticalAlignment="Center"
                 Click="Next_Click">
             <Grid Width="38" Height="38">
                 <Path Data="M0,0 L76,0 L76,76 Z" Fill="White" Stretch="Fill"/>
