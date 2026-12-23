@@ -16,6 +16,12 @@
   </ItemGroup>
 
   <ItemGroup>
+    <Content Include="Analysis\tiny_adder.onnx">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+  </ItemGroup>
+
+  <ItemGroup>
     <ProjectReference Include="..\Tune\Tune.csproj" />
     <ProjectReference Include="..\Tune.ExtendView.Contracts\Tune.ExtendView.Contracts.csproj" />
     <ProjectReference Include="..\Plugins\Tune.Plugins.JogWheel\Tune.Plugins.JogWheel.csproj" />

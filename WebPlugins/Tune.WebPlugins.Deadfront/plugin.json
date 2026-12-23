@@ -1,0 +1,17 @@
+{
+  "id": "tune.web.deadfront",
+  "name": "Deadfront",
+  "version": "1.2.0",
+  "description": "Industrial dead-front LED analyser for Tune's current track. On-demand native host ONNX, large in-bar progress typography, host-synced pulse trace and a two-voice accent metronome.",
+  "author": "YG × Tune",
+  "apiVersion": 1,
+  "type": "web",
+  "web": {
+    "entry": "web/index.html",
+    "pages": []
+  },
+  "page": {
+    "title": "DEADFRONT",
+    "order": 50
+  }
+}

@@ -34,10 +34,12 @@ namespace Tune.DeveloperTools
             get => _isDebugEnabled;
             set
             {
-                if (!SetProperty(ref _isDebugEnabled, value))
+                if (_isDebugEnabled == value)
                     return;
 
-                Save();
+                SaveCandidate(options => options.DebugEnabled = value);
+                _isDebugEnabled = value;
+                OnPropertyChanged();
                 OnPropertyChanged(nameof(DebugStatusText));
                 Changed?.Invoke(this, EventArgs.Empty);
             }
@@ -49,10 +51,12 @@ namespace Tune.DeveloperTools
             get => _isMcpEnabled;
             set
             {
-                if (!SetProperty(ref _isMcpEnabled, value))
+                if (_isMcpEnabled == value)
                     return;
 
-                Save();
+                SaveCandidate(options => options.McpEnabled = value);
+                _isMcpEnabled = value;
+                OnPropertyChanged();
                 Changed?.Invoke(this, EventArgs.Empty);
             }
         }
@@ -65,10 +69,12 @@ namespace Tune.DeveloperTools
             {
                 if (!IsValidPort(value))
                     throw new ArgumentOutOfRangeException(nameof(value), $"The MCP port must be between {MinimumPort} and {MaximumPort}.");
-                if (!SetProperty(ref _mcpPort, value))
+                if (_mcpPort == value)
                     return;
 
-                Save();
+                SaveCandidate(options => options.McpPort = value);
+                _mcpPort = value;
+                OnPropertyChanged();
                 OnPropertyChanged(nameof(McpEndpoint));
                 Changed?.Invoke(this, EventArgs.Empty);
             }
@@ -89,25 +95,34 @@ namespace Tune.DeveloperTools
                 throw new ArgumentOutOfRangeException(nameof(port), $"The MCP port must be between {MinimumPort} and {MaximumPort}.");
 
             bool changed = _isMcpEnabled != enabled || _mcpPort != port;
+            if (!changed)
+                return;
+
+            // Persist first. A failed write leaves both the live state and listeners untouched.
+            SaveCandidate(options =>
+            {
+                options.McpEnabled = enabled;
+                options.McpPort = port;
+            });
             _isMcpEnabled = enabled;
             _mcpPort = port;
             OnPropertyChanged(nameof(IsMcpEnabled));
             OnPropertyChanged(nameof(McpPort));
             OnPropertyChanged(nameof(McpEndpoint));
-
-            if (!changed)
-                return;
-
-            Save();
             Changed?.Invoke(this, EventArgs.Empty);
         }
 
-        private void Save() => _store.Save(new DeveloperToolsOptions
+        private void SaveCandidate(Action<DeveloperToolsOptions> change)
         {
-            DebugEnabled = _isDebugEnabled,
-            McpEnabled = _isMcpEnabled,
-            McpPort = _mcpPort
-        });
+            var options = new DeveloperToolsOptions
+            {
+                DebugEnabled = _isDebugEnabled,
+                McpEnabled = _isMcpEnabled,
+                McpPort = _mcpPort
+            };
+            change(options);
+            _store.Save(options);
+        }
 
         private static bool IsValidPort(int port) => port is >= MinimumPort and <= MaximumPort;
     }

@@ -45,6 +45,7 @@ namespace Tune.ExtendView.WebHosting
         private readonly WebView2EnvironmentProvider _environments;
         private readonly WebView2DebugService _debug;
         private readonly DeveloperTools.DeveloperToolsService _developerTools;
+        private readonly WebView2AnalysisBridge _analysisBridge;
         private readonly Grid _root = new();
         private readonly WebView2 _browser = new();
         private readonly TextBlock _errorText = new();
@@ -54,6 +55,7 @@ namespace Tune.ExtendView.WebHosting
         private string _url = string.Empty;
         private string? _runtimeVersion;
         private string? _errorMessage;
+        private string _startupStage = "runtime";
 
         public WebView2PluginHost(
             ExtendViewManifest manifest,
@@ -73,6 +75,7 @@ namespace Tune.ExtendView.WebHosting
             _environments = environments;
             _debug = debug;
             _developerTools = developerTools;
+            _analysisBridge = new WebView2AnalysisBridge(context.Analysis, context.Playback, packageDirectory);
             PageId = pageId;
             Title = title;
             IsApplicationPage = isApplicationPage;
@@ -187,15 +190,19 @@ namespace Tune.ExtendView.WebHosting
         {
             try
             {
+                _startupStage = "runtime";
                 _runtimeVersion = _environments.GetRuntimeVersion();
+                _startupStage = "environment";
                 CoreWebView2Environment environment = await _environments.GetAsync();
                 if (_disposed)
                     return;
 
+                _startupStage = "browser-control";
                 await _browser.EnsureCoreWebView2Async(environment);
                 if (_disposed)
                     return;
 
+                _startupStage = "configuration";
                 CoreWebView2 core = _browser.CoreWebView2;
                 core.Settings.IsStatusBarEnabled = false;
                 core.Settings.IsWebMessageEnabled = true;
@@ -213,12 +220,16 @@ namespace Tune.ExtendView.WebHosting
                 if (_disposed)
                     return;
 
+                _startupStage = "navigation";
                 _url = BuildEntryUrl(virtualHost, Entry);
                 core.Navigate(_url);
             }
             catch (Exception ex)
             {
+                _environments.LogFailure(_startupStage, _environments.UserDataFolder, 1, ex);
                 _errorMessage = ex.GetBaseException().Message;
+                if (!string.IsNullOrWhiteSpace(_environments.RootSelectionDiagnostics))
+                    _errorMessage += Environment.NewLine + _environments.RootSelectionDiagnostics;
                 ShowError(_errorMessage);
                 throw;
             }
@@ -284,6 +295,9 @@ namespace Tune.ExtendView.WebHosting
                     case "openDevTools":
                         _ = OpenDevToolsFromMessageAsync();
                         break;
+                    case "analysis":
+                        _ = HandleAnalysisMessageAsync(root.Clone());
+                        break;
                     case "key":
                         string? key = root.TryGetProperty("key", out JsonElement keyElement) ? keyElement.GetString() : null;
                         if (key == "Escape" && IsApplicationPage)
@@ -297,6 +311,38 @@ namespace Tune.ExtendView.WebHosting
             {
                 // Ignore malformed messages from page scripts.
             }
+        }
+
+        private async Task HandleAnalysisMessageAsync(JsonElement message)
+        {
+            string response;
+            try
+            {
+                response = await _analysisBridge.HandleAsync(message);
+            }
+            catch
+            {
+                return;
+            }
+
+            void Send()
+            {
+                if (_disposed || _browser.CoreWebView2 == null)
+                    return;
+                try
+                {
+                    _browser.CoreWebView2.PostWebMessageAsJson(response);
+                }
+                catch
+                {
+                    // The page can be navigating or closing while host work completes.
+                }
+            }
+
+            if (Dispatcher.CheckAccess())
+                Send();
+            else
+                await Dispatcher.InvokeAsync(Send);
         }
 
         private async Task OpenDevToolsFromMessageAsync()
@@ -336,7 +382,18 @@ namespace Tune.ExtendView.WebHosting
                     {
                         pluginId = _manifest.Id,
                         pageId = PageId,
-                        playback = new { isPlaying = _context.Playback.IsPlaying, playlistRevision = _context.Playback.PlaylistRevision },
+                        playback = new
+                        {
+                            isPlaying = _context.Playback.IsPlaying,
+                            playlistRevision = _context.Playback.PlaylistRevision,
+                            trackRevision = _context.Playback.TrackRevision,
+                            hasTrack = !string.IsNullOrWhiteSpace(_context.Playback.MusicPath),
+                            title = _context.Playback.TrackTitle,
+                            artist = _context.Playback.TrackArtist,
+                            fileName = _context.Playback.TrackFileName,
+                            positionSeconds = _context.Playback.PositionSeconds,
+                            durationSeconds = _context.Playback.DurationSeconds
+                        },
                         levels = new
                         {
                             leftLevel = levels.LeftLevel,
@@ -372,6 +429,7 @@ namespace Tune.ExtendView.WebHosting
 
             _disposed = true;
             _isReady = false;
+            _analysisBridge.Dispose();
             _context.Levels.PropertyChanged -= OnContextPropertyChanged;
             _context.OutputLimiter.PropertyChanged -= OnContextPropertyChanged;
             _context.Playback.PropertyChanged -= OnContextPropertyChanged;

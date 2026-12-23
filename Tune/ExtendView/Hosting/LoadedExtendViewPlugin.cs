@@ -18,18 +18,21 @@ namespace Tune.ExtendView.Hosting
     {
         private PluginLoadContext? _loadContext;
         private IExtendViewPlugin? _plugin;
+        private IDisposable? _contextLifetime;
         private bool _isDisposed;
 
         private LoadedExtendViewPlugin(
             ExtendViewManifest manifest,
             ExtendViewPage page,
             IExtendViewPlugin plugin,
-            PluginLoadContext loadContext)
+            PluginLoadContext loadContext,
+            IDisposable? contextLifetime)
         {
             Manifest = manifest;
             Page = page;
             _plugin = plugin;
             _loadContext = loadContext;
+            _contextLifetime = contextLifetime;
         }
 
         public ExtendViewManifest Manifest { get; }
@@ -39,7 +42,8 @@ namespace Tune.ExtendView.Hosting
         public static LoadedExtendViewPlugin Load(
             string packageDirectory,
             ExtendViewManifest manifest,
-            IExtendViewContext context)
+            IExtendViewContext context,
+            IDisposable? contextLifetime = null)
         {
             string entryPath = Path.Combine(packageDirectory, manifest.EntryAssembly);
             if (!File.Exists(entryPath))
@@ -67,10 +71,7 @@ namespace Tune.ExtendView.Hosting
                 plugin = (IExtendViewPlugin?)Activator.CreateInstance(entryType)
                     ?? throw new InvalidDataException("The plugin entry type could not be constructed.");
 
-                IExtendViewContext scopedContext = context is ExtendViewContext hostContext
-                    ? hostContext.ForPlugin(manifest.Id)
-                    : context;
-                ExtendViewPage page = plugin.CreatePage(scopedContext)
+                ExtendViewPage page = plugin.CreatePage(context)
                     ?? throw new InvalidDataException("The plugin returned no page.");
 
                 if (!string.Equals(page.Id, manifest.Id, StringComparison.Ordinal))
@@ -82,7 +83,7 @@ namespace Tune.ExtendView.Hosting
                 if (page.View == null)
                     throw new InvalidDataException("The plugin returned a page without a view.");
 
-                return new LoadedExtendViewPlugin(manifest, page, plugin, loadContext);
+                return new LoadedExtendViewPlugin(manifest, page, plugin, loadContext, contextLifetime);
             }
             catch (Exception ex)
             {
@@ -99,6 +100,7 @@ namespace Tune.ExtendView.Hosting
                 }
 
                 loadContext.Unload();
+                contextLifetime?.Dispose();
 
                 if (ex is TargetInvocationException { InnerException: { } innerException })
                     ExceptionDispatchInfo.Capture(innerException).Throw();
@@ -129,6 +131,8 @@ namespace Tune.ExtendView.Hosting
                     _plugin = null;
                     _loadContext?.Unload();
                     _loadContext = null;
+                    _contextLifetime?.Dispose();
+                    _contextLifetime = null;
                 }
             }
         }
@@ -138,11 +142,13 @@ namespace Tune.ExtendView.Hosting
     internal sealed class LoadedWebExtendViewPlugin : ILoadedExtendViewPlugin
     {
         private bool _isDisposed;
+        private IDisposable? _contextLifetime;
 
-        public LoadedWebExtendViewPlugin(ExtendViewManifest manifest, ExtendViewPage page)
+        public LoadedWebExtendViewPlugin(ExtendViewManifest manifest, ExtendViewPage page, IDisposable? contextLifetime = null)
         {
             Manifest = manifest;
             Page = page;
+            _contextLifetime = contextLifetime;
         }
 
         public ExtendViewManifest Manifest { get; }
@@ -155,7 +161,15 @@ namespace Tune.ExtendView.Hosting
                 return;
 
             _isDisposed = true;
-            Page.Dispose();
+            try
+            {
+                Page.Dispose();
+            }
+            finally
+            {
+                _contextLifetime?.Dispose();
+                _contextLifetime = null;
+            }
         }
     }
 }

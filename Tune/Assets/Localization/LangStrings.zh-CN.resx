@@ -387,6 +387,12 @@
   <data name="PluginCopyConfig" xml:space="preserve">
     <value>复制客户端配置</value>
   </data>
+  <data name="PluginDisableSelected" xml:space="preserve">
+    <value>禁用（不显示此页）</value>
+  </data>
+  <data name="PluginEnableSelected" xml:space="preserve">
+    <value>启用页面</value>
+  </data>
   <data name="CategoryGeneral" xml:space="preserve">
     <value>通用</value>
   </data>

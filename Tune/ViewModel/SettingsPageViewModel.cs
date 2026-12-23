@@ -134,7 +134,9 @@ namespace Tune.ViewModel
         public bool IsUninstallDisabled => !CanUninstallPlugin;
 
         /// <summary>Gets the label for the enable/disable lifecycle button.</summary>
-        public string TogglePluginLabel => SelectedPlugin?.IsEnabled == false ? "ENABLE SELECTED" : "DISABLE SELECTED";
+        public string TogglePluginLabel => SelectedPlugin?.IsEnabled == false
+            ? LangStrings.PluginEnableSelected
+            : LangStrings.PluginDisableSelected;
 
         partial void OnSelectedPluginChanged(ExtendViewPluginInfo? value)
         {
@@ -547,6 +549,7 @@ namespace Tune.ViewModel
             }
             catch (Exception ex)
             {
+                McpEnabledDraft = _developerTools.IsMcpEnabled;
                 McpActionMessage = ex.Message;
             }
         }

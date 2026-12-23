@@ -1,5 +1,6 @@
 using System.IO;
 using Tune.DeveloperTools;
+using Tune.Tests.Helpers;
 using Xunit;
 
 namespace Tune.Tests.DeveloperTools
@@ -41,6 +42,9 @@ namespace Tune.Tests.DeveloperTools
             Assert.True(second.IsMcpEnabled);
             Assert.Equal(38999, second.McpPort);
             Assert.Equal("http://127.0.0.1:38999/mcp", second.McpEndpoint);
+            Assert.Equal(temp.FilePath, store.FilePath);
+            Assert.Equal(new[] { temp.FilePath }, Directory.GetFiles(temp.Root).ToArray());
+            Assert.False(File.Exists(temp.FilePath + ".tmp"));
         }
 
         #endregion
@@ -61,14 +65,40 @@ namespace Tune.Tests.DeveloperTools
             Assert.Equal(DeveloperToolsService.DefaultMcpPort, service.McpPort);
         }
 
+        /// <summary>A failed write is explicit and leaves both live state and listeners unchanged; no fallback file is created.</summary>
+        [Fact]
+        public void Save_WhenCanonicalFileCannotBeWritten_ThrowsAndDoesNotApplyOrCreateSecondConfig()
+        {
+            using var temp = new TemporarySettingsDirectory();
+            string blocker = Path.Combine(temp.Root, "not-a-directory");
+            File.WriteAllText(blocker, "blocker");
+            string impossiblePath = Path.Combine(blocker, "settings.json");
+            var service = new DeveloperToolsService(new DeveloperToolsOptionsStore(impossiblePath));
+            int changed = 0;
+            service.Changed += (_, _) => changed++;
+
+            DeveloperToolsSettingsException error = Assert.Throws<DeveloperToolsSettingsException>(
+                () => service.SetMcpConfiguration(true, 38999));
+
+            Assert.Equal(impossiblePath, error.SettingsPath);
+            Assert.Contains(impossiblePath, error.Message, StringComparison.OrdinalIgnoreCase);
+            Assert.Contains("not applied", error.Message, StringComparison.OrdinalIgnoreCase);
+            Assert.False(service.IsMcpEnabled);
+            Assert.Equal(DeveloperToolsService.DefaultMcpPort, service.McpPort);
+            Assert.Equal(0, changed);
+            Assert.True(File.Exists(blocker));
+            Assert.Equal(new[] { blocker }, Directory.GetFiles(temp.Root).ToArray());
+            Assert.Throws<DeveloperToolsSettingsException>(() => service.IsDebugEnabled = true);
+            Assert.False(service.IsDebugEnabled);
+        }
+
         #endregion
 
         private sealed class TemporarySettingsDirectory : IDisposable
         {
             public TemporarySettingsDirectory()
             {
-                Root = Path.Combine(Path.GetTempPath(), "Tune.DevTools.Tests." + Guid.NewGuid().ToString("N"));
-                Directory.CreateDirectory(Root);
+                Root = TestStorage.CreateDirectory("Tune.DevTools.Tests");
                 FilePath = Path.Combine(Root, "settings.json");
             }
 

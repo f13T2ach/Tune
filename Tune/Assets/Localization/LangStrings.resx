@@ -387,6 +387,12 @@
   <data name="PluginCopyConfig" xml:space="preserve">
     <value>COPY CLIENT CONFIG</value>
   </data>
+  <data name="PluginDisableSelected" xml:space="preserve">
+    <value>Disable (hide this page)</value>
+  </data>
+  <data name="PluginEnableSelected" xml:space="preserve">
+    <value>Enable page</value>
+  </data>
   <data name="CategoryGeneral" xml:space="preserve">
     <value>General</value>
   </data>

@@ -5,6 +5,7 @@ using Tune.Engine.Effects;
 using Tune.Helpers.UiState;
 using Tune.Persistence.EqualizerStorage;
 using Tune.Tests.Engine.Effects;
+using Tune.Tests.Helpers;
 using Tune.ViewModel;
 using Xunit;
 
@@ -13,8 +14,7 @@ namespace Tune.Tests.ViewModel
     /// <summary>Verifies the preset flow of <see cref="EqualizerPageViewModel"/>.</summary>
     public class EqualizerPageViewModelTests : IDisposable
     {
-        private readonly string _filePath =
-            Path.Combine(Path.GetTempPath(), $"tune-eq-{Guid.NewGuid():N}.json");
+        private readonly string _filePath = TestStorage.CreateFilePath("tune-eq", ".json");
 
         /// <summary>Removes the temporary preset file of this test.</summary>
         public void Dispose()

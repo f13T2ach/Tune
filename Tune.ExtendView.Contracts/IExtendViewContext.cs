@@ -19,6 +19,12 @@ namespace Tune.ExtendView.Contracts
 
         /// <summary>Gets navigation limited to the application pages owned by this plugin.</summary>
         IPluginNavigation Navigation => NullPluginNavigation.Instance;
+
+        /// <summary>Gets the host-owned music, DSP, and ONNX analysis boundary for this plugin.</summary>
+        IAudioAnalysisHost Analysis => NullAudioAnalysisHost.Instance;
+
+        /// <summary>Gets the installed package directory for this plugin activation, when hosted by Tune.</summary>
+        string? PluginDirectory => null;
     }
 
     /// <summary>The read-only metering data a plugin may render.</summary>
@@ -73,6 +79,27 @@ namespace Tune.ExtendView.Contracts
 
         /// <summary>Gets a number that changes whenever another playlist becomes current.</summary>
         long PlaylistRevision { get; }
+
+        /// <summary>Gets the path of the track currently loaded by Tune, or an empty string when none is loaded.</summary>
+        string MusicPath { get; }
+
+        /// <summary>Gets a number that increases when the loaded track changes.</summary>
+        long TrackRevision { get; }
+
+        /// <summary>Gets the title metadata of the loaded track, or an empty string when unavailable.</summary>
+        string TrackTitle { get; }
+
+        /// <summary>Gets the artist metadata of the loaded track, or an empty string when unavailable.</summary>
+        string TrackArtist { get; }
+
+        /// <summary>Gets the file name of the loaded track, or an empty string when none is loaded.</summary>
+        string TrackFileName { get; }
+
+        /// <summary>Gets the current playback position in seconds.</summary>
+        double PositionSeconds { get; }
+
+        /// <summary>Gets the duration reported by the playback engine in seconds.</summary>
+        double DurationSeconds { get; }
     }
 
     /// <summary>Lets a plugin ask the shell to mount or leave one of its own application pages.</summary>

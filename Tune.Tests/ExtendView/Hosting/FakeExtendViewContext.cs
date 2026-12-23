@@ -96,5 +96,19 @@ namespace Tune.Tests.ExtendView.Hosting
                 PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(PlaylistRevision)));
             }
         }
+
+        public string MusicPath { get; set; } = string.Empty;
+
+        public long TrackRevision { get; set; }
+
+        public string TrackTitle { get; set; } = string.Empty;
+
+        public string TrackArtist { get; set; } = string.Empty;
+
+        public string TrackFileName { get; set; } = string.Empty;
+
+        public double PositionSeconds { get; set; }
+
+        public double DurationSeconds { get; set; }
     }
 }

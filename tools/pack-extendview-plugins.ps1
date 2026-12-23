@@ -42,13 +42,33 @@ foreach ($project in $projects) {
     $archive = [System.IO.Compression.ZipFile]::Open($package, [System.IO.Compression.ZipArchiveMode]::Create)
 
     try {
-        $files = @($manifestPath) + @(Get-ChildItem -LiteralPath $buildOutput -Filter '*.dll' -File |
-            Where-Object { $_.Name -notin @('Tune.ExtendView.Contracts.dll', 'Tune.ExtendView.Widgets.dll') } |
-            Sort-Object Name |
-            ForEach-Object { $_.FullName })
+        $buildRoot = (Resolve-Path -LiteralPath $buildOutput).Path.TrimEnd('\', '/')
+        $contentFiles = Get-ChildItem -LiteralPath $buildOutput -Recurse -File |
+            Where-Object {
+                $relative = $_.FullName.Substring($buildRoot.Length + 1).Replace('\', '/')
+                $relative -ne 'plugin.json' -and
+                $relative -ne $manifest.entryAssembly -and
+                $_.Extension -ne '.pdb' -and
+                -not $_.Name.EndsWith('.deps.json', [StringComparison]::OrdinalIgnoreCase) -and
+                -not $_.Name.EndsWith('.runtimeconfig.json', [StringComparison]::OrdinalIgnoreCase) -and
+                $_.Name -notin @('Tune.ExtendView.Contracts.dll', 'Tune.ExtendView.Widgets.dll')
+            } |
+            Sort-Object FullName
 
-        foreach ($file in $files) {
-            $entryName = [System.IO.Path]::GetFileName($file)
+        $entryFiles = @(
+            @{ File = $manifestPath; EntryName = 'plugin.json' },
+            @{ File = $entryAssembly; EntryName = $manifest.entryAssembly }
+        )
+        foreach ($contentFile in $contentFiles) {
+            $entryFiles += @{
+                File = $contentFile.FullName
+                EntryName = $contentFile.FullName.Substring($buildRoot.Length + 1).Replace('\', '/')
+            }
+        }
+
+        foreach ($item in $entryFiles) {
+            $file = $item.File
+            $entryName = $item.EntryName
             $entry = [System.IO.Compression.ZipFileExtensions]::CreateEntryFromFile(
                 $archive,
                 $file,

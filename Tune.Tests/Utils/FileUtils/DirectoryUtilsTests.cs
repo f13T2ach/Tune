@@ -1,6 +1,7 @@
 using System.IO;
 
 using Tune.Utils.FileUtils;
+using Tune.Tests.Helpers;
 using Xunit;
 
 namespace Tune.Tests.Utils.FileUtils
@@ -13,8 +14,7 @@ namespace Tune.Tests.Utils.FileUtils
         /// <summary>Creates an isolated temporary directory for the test.</summary>
         public DirectoryUtilsTests()
         {
-            _root = Path.Combine(Path.GetTempPath(), "tune-tests-" + Guid.NewGuid().ToString("N"));
-            Directory.CreateDirectory(_root);
+            _root = TestStorage.CreateDirectory("tune-tests");
         }
 
         /// <summary>Removes the temporary directory created for the test.</summary>

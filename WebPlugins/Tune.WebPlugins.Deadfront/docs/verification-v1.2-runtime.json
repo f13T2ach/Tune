@@ -1,0 +1,70 @@
+{
+  "version": "1.2.0",
+  "manualGate": {
+    "beforeUserClick": {
+      "phase": "idle",
+      "result": null,
+      "button": "ANALYZE",
+      "progress": "00%",
+      "clickContext": "uninitialized"
+    },
+    "trustedClickOnAnalyze": {
+      "context": "running",
+      "analysisRan": true,
+      "phase": "done",
+      "readout": "115",
+      "bpm": 115.38461538461311,
+      "beats": 397,
+      "downbeats": 104,
+      "meter": 4,
+      "stability": 0.9999999999999595,
+      "key": {
+        "root": "B",
+        "mode": "MINOR",
+        "camelot": "10A",
+        "fit": 0.6136958797504426
+      },
+      "runtime": "Tune native ONNX Runtime (host)",
+      "totalMs": 6902.80000000447
+    },
+    "afterReload": {
+      "phase": "idle",
+      "result": null,
+      "button": "ANALYZE",
+      "clickContext": "uninitialized",
+      "hostClockStillFollowed": "01:43.16 / 03:40.00",
+      "hostStatus": "PAUSED"
+    }
+  },
+  "progressBar": {
+    "viewport": [542, 446],
+    "heightCssPx": 30,
+    "textCssPx": 10,
+    "backgroundImage": "none",
+    "fillColor": "rgb(241, 90, 34)",
+    "midAnalysisSample": {
+      "value": "25%",
+      "fill": "25%",
+      "lightText": "KEY — Host chroma extraction",
+      "darkText": "KEY — Host chroma extraction",
+      "darkInkColor": "rgb(25, 11, 5)",
+      "lightInkColor": "rgb(221, 215, 204)"
+    }
+  },
+  "metronome": {
+    "context": "running",
+    "testSignal": "Host state messages driving a 2.6 s playback interval; no separate local audio file or player",
+    "beatPulses": 5,
+    "scheduledStrongClicks": 2,
+    "scheduledWeakClicks": 3,
+    "iconStrongFilter": "brightness(1.95) drop-shadow(rgba(255, 213, 162, 0.95) 0px 0px 4px) drop-shadow(rgba(241, 90, 34, 0.55) 0px 0px 9px)",
+    "iconWeakFilter": "brightness(1.6) drop-shadow(rgba(255, 196, 132, 0.78) 0px 0px 4px) drop-shadow(rgba(241, 90, 34, 0.3) 0px 0px 7px)",
+    "iconObservedTransforms": true,
+    "mutedWithClickButton": {
+      "ariaPressed": "false",
+      "visualBeatPulses": 3,
+      "scheduledClicksBefore": 5,
+      "scheduledClicksAfter": 5
+    }
+  }
+}

@@ -42,13 +42,18 @@ header shows the name of the current panel and where it sits in the set.
 ExtendView pages are real installable plugins, not types wired into the host. The bundled Jog
 Wheel, Peak Meter and Spectrum examples are `.tuneplugin` packages seeded into a new plugin store
 on first run. Open **Settings > Plugins** to install another package or uninstall an existing one;
-both operations take effect immediately without restarting Tune. Plugins can also contribute full
+both operations take effect immediately without restarting Tune. Selecting a plugin offers
+**Disable (hide this page)**, which removes only its ExtendView page and keeps the package ready to
+enable again. Plugins can also contribute full
 application pages below their ExtendView title; `Esc` returns to the host page that opened them.
 WebView2 plugins packaged as plain `.zip` archives use the same ExView and application-page experience,
 including a live host bridge. Import the sample from **Settings > Developer tools**, where **LLM
 support** configures the optional loopback MCP server and **Debug** provides the single toggle that
-enables F12 developer tools for the current WebView2 page. See
-[ExtendView plugin guide](docs/extendview-plugins.md) for the package format and build steps.
+enables F12 developer tools for the current WebView2 page. Native plugins can also call
+`context.Analysis.AttachMusicAsync`, run host-backed NWaves STFT/iSTFT, and execute ONNX models
+through a scoped, task-queued host boundary. See
+[ExtendView plugin guide](docs/extendview-plugins.md) and the
+[audio analysis and ONNX host guide](docs/plugin-analysis.md) for package formats and examples.
 
 ## Operations
 
@@ -191,7 +196,7 @@ dotnet publish Tune/Tune.csproj -c Release -p:PublishProfile=FolderProfile
 
 主界面就是播放器。下方按钮分别打开当前歌单、歌单库、声效工具和设置。主界面右侧的面板区展示了可用额外组件 `ExView`。用两角的三角形翻页，标题会显示当前面板的名字和位置。
 
-ExtendView 页面是真正可安装、可卸载的插件，而不是写死在宿主里的类型。Jog Wheel、Peak Meter 和 Spectrum 三个示例都打包为 `.tuneplugin`，首次运行时会复制到新的用户插件库。在 **设置 > 扩展插件** 中可安装、卸载、启用、禁用插件，全部立即生效、无需重启。插件还可在自己的 ExView 内提供应用页面入口，按 `Esc` 可退出应用页面并返回宿主原页面；标题与翻页三角形始终是宿主上层 UI，不会被插件按钮挤占。WebView2 插件是包含网页资源的普通 `.zip` 包，而不是二进制 `.tuneplugin`，拥有同样的 ExView、应用页面和实时宿主数据桥接；示例包可在 **设置 > 开发工具 > 导入 WebView 插件** 中导入。开发工具还包含 **LLM 支持**（本地 MCP 服务器配置）和 **调试**（唯一的“启用调试”开关，开启后按 F12 打开当前 WebView2 页面的开发者工具）。包格式与开发步骤见 [ExtendView 插件指南](docs/extendview-plugins.md)。
+ExtendView 页面是真正可安装、可卸载的插件，而不是写死在宿主里的类型。Jog Wheel、Peak Meter 和 Spectrum 三个示例都打包为 `.tuneplugin`，首次运行时会复制到新的用户插件库。在 **设置 > 扩展插件** 中可安装、卸载、启用、禁用插件，全部立即生效、无需重启。插件还可在自己的 ExView 内提供应用页面入口，按 `Esc` 可退出应用页面并返回宿主原页面；标题与翻页三角形始终是宿主上层 UI，不会被插件按钮挤占。WebView2 插件是包含网页资源的普通 `.zip` 包，而不是二进制 `.tuneplugin`，拥有同样的 ExView、应用页面和实时宿主数据桥接；示例包可在 **设置 > 开发工具 > 导入 WebView 插件** 中导入。开发工具还包含 **LLM 支持**（本地 MCP 服务器配置）和 **调试**（唯一的“启用调试”开关，开启后按 F12 打开当前 WebView2 页面的开发者工具）。选择插件后可点 **禁用（不显示此页）**：只从翻页器移除该页并保留已安装包，随时可重新启用。原生插件还可通过 `context.Analysis.AttachMusicAsync` 解码音频，使用宿主提供的 NWaves STFT / iSTFT 包装和 ONNX 模型推理；`Music`、NAudio、NWaves 与 ONNX Runtime 类型都不会暴露给插件。包格式与开发步骤见 [ExtendView 插件指南](docs/extendview-plugins.md)，音频分析与 ONNX 接入见 [插件音频分析与 ONNX 宿主指南](docs/plugin-analysis.md)。
 
 ## 操作
 

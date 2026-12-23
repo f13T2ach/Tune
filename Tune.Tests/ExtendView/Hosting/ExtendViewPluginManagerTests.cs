@@ -280,6 +280,46 @@ namespace Tune.Tests.ExtendView.Hosting
             });
         }
 
+        /// <summary>Disabling the shown plugin removes its page from the switcher while keeping it installed for re-enable.</summary>
+        [Fact]
+        public void Host_WhenCurrentPageIsDisabled_HidesPageImmediatelyAndRestoresItOnEnable()
+        {
+            StaRunner.Run(() =>
+            {
+                using var temp = new TemporaryPluginStore();
+                using var manager = new ExtendViewPluginManager(temp.Store, Bundled, new FakeExtendViewContext());
+                var host = new ExtendViewHost();
+                host.Attach(manager);
+                var switcher = Assert.IsType<PanelSwitcher>(host.Content);
+                var header = Assert.IsType<TextBlock>(switcher.FindName("PART_Header"));
+                var presenter = Assert.IsType<ContentPresenter>(switcher.FindName("PART_Presenter"));
+                switcher.CurrentIndex = 1;
+                object loudnessView = manager.ActivePages[1].View;
+
+                ExtendViewPluginOperationResult disabled = manager.DisablePackage("tune.extendview.loudness");
+
+                Assert.True(disabled.Succeeded, disabled.Message);
+                Assert.Equal(2, manager.ActivePages.Count);
+                Assert.Equal(2, switcher.Pages.Count);
+                Assert.DoesNotContain(loudnessView, switcher.Pages);
+                Assert.NotSame(loudnessView, presenter.Content);
+                Assert.Equal("SPECTRUM 2/2", header.Text);
+                ExtendViewPluginInfo info = Assert.Single(manager.InstalledPlugins, plugin => plugin.Id == "tune.extendview.loudness");
+                Assert.False(info.IsEnabled);
+                Assert.False(info.IsLoaded);
+                Assert.Equal("Disabled", info.StateLabel);
+                Assert.True(Directory.Exists(Path.Combine(temp.Store, "tune.extendview.loudness")));
+
+                ExtendViewPluginOperationResult enabled = manager.EnablePackage("tune.extendview.loudness");
+
+                Assert.True(enabled.Succeeded, enabled.Message);
+                Assert.Equal(3, manager.ActivePages.Count);
+                Assert.Equal(3, switcher.Pages.Count);
+                Assert.Equal("SPECTRUM 3/3", header.Text);
+                Assert.Contains(switcher.Pages, page => ReferenceEquals(page, manager.ActivePages[1].View));
+            });
+        }
+
         private static IEnumerable<DependencyObject> Descendants(DependencyObject root)
         {
             yield return root;

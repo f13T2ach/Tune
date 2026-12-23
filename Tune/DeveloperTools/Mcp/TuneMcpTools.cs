@@ -80,14 +80,29 @@ namespace Tune.DeveloperTools.Mcp
         }
 
         [McpServerTool(Name = "plugin_install")]
-        [Description("Installs a native binary .tuneplugin or WebView2 .zip plugin archive from a local path and activates it immediately.")]
+        [Description("Installs a native .tuneplugin or WebView2 .zip archive from a local path and activates it immediately. Use the absolute package path on the Tune machine; .tuneplugin and .zip extensions are checked against the manifest.")]
         public async Task<string> InstallPluginAsync(
-            [Description("Absolute path to the plugin package on the machine running Tune.")] string packagePath)
+            [Description("Absolute path to the .tuneplugin or .zip package on the machine running Tune.")] string packagePath)
         {
             if (string.IsNullOrWhiteSpace(packagePath))
                 return Serialize(ExtendViewPluginOperationResult.Failure("packagePath is required."));
 
-            string fullPath = Path.GetFullPath(packagePath);
+            string fullPath;
+            try
+            {
+                string trimmed = packagePath.Trim().Trim('"');
+                if (string.IsNullOrWhiteSpace(trimmed))
+                    return Serialize(ExtendViewPluginOperationResult.Failure("packagePath is required."));
+                fullPath = Path.GetFullPath(trimmed);
+            }
+            catch (Exception ex) when (ex is ArgumentException or NotSupportedException or PathTooLongException or System.Security.SecurityException)
+            {
+                return Serialize(ExtendViewPluginOperationResult.Failure("Invalid package path: " + ex.Message));
+            }
+
+            if (!File.Exists(fullPath))
+                return Serialize(ExtendViewPluginOperationResult.Failure($"Plugin package was not found: {fullPath}"));
+
             ExtendViewPluginOperationResult result = await _ui.InvokeAsync(() => _plugins.InstallPackage(fullPath));
             return Serialize(result);
         }
@@ -99,13 +114,15 @@ namespace Tune.DeveloperTools.Mcp
             Serialize(await _ui.InvokeAsync(() => _plugins.UninstallPackage(pluginId)));
 
         [McpServerTool(Name = "plugin_enable")]
-        [Description("Enables and activates an installed plugin, removing its persisted disabled marker.")]
-        public async Task<string> EnablePluginAsync(string pluginId) =>
+        [Description("Enables and activates an installed plugin, restores its ExtendView page, and removes its persisted disabled marker.")]
+        public async Task<string> EnablePluginAsync(
+            [Description("Manifest id from plugins_list, for example tune.extendview.spectrum.")] string pluginId) =>
             Serialize(await _ui.InvokeAsync(() => _plugins.EnablePackage(pluginId)));
 
         [McpServerTool(Name = "plugin_disable")]
-        [Description("Disables an installed plugin and unloads its live contribution without deleting package files.")]
-        public async Task<string> DisablePluginAsync(string pluginId) =>
+        [Description("Disables an installed plugin, hides its ExtendView page, and unloads its live contribution without deleting package files. It can be re-enabled later.")]
+        public async Task<string> DisablePluginAsync(
+            [Description("Manifest id from plugins_list, for example tune.extendview.spectrum.")] string pluginId) =>
             Serialize(await _ui.InvokeAsync(() => _plugins.DisablePackage(pluginId)));
 
         [McpServerTool(Name = "plugin_reload")]

@@ -298,8 +298,8 @@
                                                    FontSize="25" Margin="0,0,16,0"
                                                    IsDisabled="{Binding IsUninstallDisabled}"/>
                                 <components:Button Grid.Column="2" Text="{Binding TogglePluginLabel}"
-                                                   Command="{Binding ToggleSelectedPluginCommand}" Height="54" MinWidth="190"
-                                                   FontSize="23" Margin="0,0,16,0"
+                                                   Command="{Binding ToggleSelectedPluginCommand}" Height="54" MinWidth="245"
+                                                   FontSize="21" Margin="0,0,16,0"
                                                    IsDisabled="{Binding IsUninstallDisabled}"/>
                                 <TextBlock Grid.Column="3" Text="{Binding PluginStatusMessage}" FontSize="21"
                                            Foreground="#FFB8E0FF" TextWrapping="Wrap" VerticalAlignment="Center"/>

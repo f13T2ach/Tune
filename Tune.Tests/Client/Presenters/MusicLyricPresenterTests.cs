@@ -2,6 +2,7 @@ using System.IO;
 
 using Tune.Client.Presenters;
 using Tune.Models.Lyric;
+using Tune.Tests.Helpers;
 using Xunit;
 
 namespace Tune.Tests.Client.Presenters
@@ -9,8 +10,7 @@ namespace Tune.Tests.Client.Presenters
     /// <summary>Verifies which lyric lines the presenter hands to the view.</summary>
     public class MusicLyricPresenterTests : IDisposable
     {
-        private readonly string _filePath =
-            Path.Combine(Path.GetTempPath(), $"tune-lrc-{Guid.NewGuid():N}.lrc");
+        private readonly string _filePath = TestStorage.CreateFilePath("tune-lrc", ".lrc");
 
         private const string ThreeLines =
             "[00:01.000]original\n" +

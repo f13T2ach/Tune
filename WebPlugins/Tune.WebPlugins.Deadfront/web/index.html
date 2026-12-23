@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>DEADFRONT</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <main id="deadfront" class="instrument" data-phase="idle">
+    <section class="main-grid" aria-label="Track analysis">
+      <article class="tempo-zone" aria-label="Tempo">
+        <div class="zone-head">
+          <span class="zone-number">01</span>
+          <img class="ep-icon icon-bpm" src="icons/bpm.svg" alt="">
+          <span class="zone-title">TEMPO</span>
+        </div>
+        <div class="readout-panel">
+          <div id="readout" class="readout" role="img" aria-label="BPM unavailable"></div>
+          <div class="readout-bloom" aria-hidden="true"></div>
+        </div>
+        <div class="tempo-foot">
+          <span class="tempo-label">BPM</span>
+          <strong id="tempoFine">---.--</strong>
+          <span class="tempo-src">HOST ONNX</span>
+        </div>
+      </article>
+
+      <article class="key-zone" aria-label="Tonality">
+        <div class="zone-head">
+          <span class="zone-number blue">02</span>
+          <img class="ep-icon icon-key" src="icons/keys-mode.svg" alt="">
+          <span class="zone-title">KEY</span>
+        </div>
+        <div class="key-display">
+          <span id="keyRoot" class="key-root">—</span>
+          <div class="key-mode-box"><strong id="keyMode">STANDBY</strong></div>
+        </div>
+        <div class="key-metrics">
+          <div class="key-metric">
+            <span class="metric-label">CAMELOT</span>
+            <strong id="camelot" class="camelot-value">—</strong>
+          </div>
+          <div class="key-metric fit-metric">
+            <span class="metric-label">FIT</span>
+            <strong id="keyFit" class="fit-value">—</strong>
+          </div>
+        </div>
+        <span id="keyAlt" class="sr-only"></span>
+      </article>
+    </section>
+
+    <section class="telemetry" aria-label="Beat statistics">
+      <div class="cell">
+        <span class="cell-label"><i class="signal orange"></i>BEATS</span>
+        <div class="cell-value"><strong id="beatCount">—</strong></div>
+      </div>
+      <div class="cell">
+        <span class="cell-label"><i class="signal sand"></i>DOWNBEATS</span>
+        <div class="cell-value"><strong id="barCount">—</strong></div>
+      </div>
+      <div class="cell">
+        <span class="cell-label"><i class="signal blue"></i>METER</span>
+        <div class="cell-value"><strong id="meterValue">—</strong></div>
+      </div>
+      <div class="cell">
+        <span class="cell-label"><i class="signal white"></i>GRID LOCK</span>
+        <div class="cell-value"><strong id="stability">—</strong></div>
+      </div>
+    </section>
+
+    <section class="rhythm" aria-label="Host-synchronised pulse trace">
+      <div class="rhythm-head">
+        <div class="zone-head slim">
+          <img class="ep-icon icon-metronome" src="icons/metronome.svg" alt="">
+          <span class="zone-title">PULSE TRACE</span>
+        </div>
+        <span id="rhythmStatus" class="rhythm-status">NO TRACK</span>
+        <output id="rhythmClock" class="rhythm-clock">--:--.-- / --:--.--</output>
+      </div>
+      <div class="trace-wrap"><canvas id="rhythmCanvas" aria-label="Detected beats and the playhead synchronised to Tune playback"></canvas></div>
+    </section>
+
+    <footer class="controls">
+      <div class="process">
+        <div id="progressTrack" class="progress-track" role="progressbar" aria-label="Host analysis progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+          <div id="progressBar" aria-hidden="true"></div>
+          <div class="progress-text progress-text-light">
+            <span id="statusText" role="status" aria-live="polite">WAITING FOR TUNE TRACK</span>
+            <span id="progressValue">00%</span>
+          </div>
+          <div class="progress-text progress-text-dark" aria-hidden="true">
+            <span id="statusTextOn">WAITING FOR TUNE TRACK</span>
+            <span id="progressValueOn">00%</span>
+          </div>
+        </div>
+      </div>
+      <div class="action-row">
+        <button id="analyzeBtn" class="key-button" type="button" disabled>
+          <span class="key-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><path class="analyze-glyph" d="M2.5 12h4l2.2-6.5L12.5 19l2.8-9 1.8 2H21.5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="square" stroke-linejoin="miter"/><path class="stop-glyph" d="M7 7h10v10H7z" fill="currentColor"/></svg>
+          </span>
+          <span class="key-copy"><strong id="analyzeLabel">ANALYZE</strong><small id="analyzeSub">HOST ONNX</small></span>
+        </button>
+        <button id="clickBtn" class="click-button is-on" type="button" aria-pressed="true" title="Toggle metronome clicks">
+          <i class="click-led" aria-hidden="true"></i>
+          <span class="click-copy"><strong id="clickLabel">CLICK ON</strong><small>METRONOME</small></span>
+        </button>
+        <div class="engine-state"><i class="status-led" aria-hidden="true"></i><span id="engineTag">HOST ONNX · IDLE</span></div>
+      </div>
+    </footer>
+  </main>
+
+  <script src="data/readout.js"></script>
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>

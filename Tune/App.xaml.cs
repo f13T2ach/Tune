@@ -19,6 +19,7 @@ using Tune.Persistence.PlaylistStorage;
 using Tune.Services;
 using Tune.Services.FileDialog;
 using Tune.Services.Interfaces;
+using Tune.Analysis;
 using Tune.Utils.FileUtils;
 using Tune.ViewModel;
 
@@ -71,6 +72,8 @@ namespace Tune
                 services.AddSingleton<IPlaybackStatus>(sp => sp.GetRequiredService<PlaybackStatusService>());
                 services.AddSingleton<PluginNavigationService>();
                 services.AddSingleton<IPluginNavigationFactory>(sp => sp.GetRequiredService<PluginNavigationService>());
+                services.AddSingleton<AudioAnalysisService>();
+                services.AddSingleton<IAudioAnalysisSessionFactory>(sp => sp.GetRequiredService<AudioAnalysisService>());
                 services.AddSingleton<ExtendViewContext>();
                 services.AddSingleton<IExtendViewContext>(sp => sp.GetRequiredService<ExtendViewContext>());
 
@@ -174,6 +177,18 @@ namespace Tune
 
         protected override void OnExit(ExitEventArgs e)
         {
+            try
+            {
+                // Dispose browser controls before removing the per-process WebView2 profile.
+                Services?.GetRequiredService<ExtendViewPluginManager>().Dispose();
+                Services?.GetRequiredService<AudioAnalysisService>().Dispose();
+                Services?.GetRequiredService<WebView2EnvironmentProvider>().Dispose();
+            }
+            catch
+            {
+                // Shutdown cleanup is best effort and must not block the remaining process exit.
+            }
+
             try
             {
                 Task.Run(async () =>

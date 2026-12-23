@@ -7,6 +7,7 @@ using Tune.Models.Playlist;
 using Tune.Persistence.PlaylistStorage;
 using Tune.Services;
 using Tune.Tests.Helpers.Mock;
+using Tune.Tests.Helpers;
 using Xunit;
 
 namespace Tune.Tests.Client.Controllers
@@ -21,7 +22,7 @@ namespace Tune.Tests.Client.Controllers
         {
             // A directory of its own, cleared first, so the history these tests create is the only
             // one that exists and nothing leaks in from another test or from the application.
-            string directory = Path.Combine(Path.GetTempPath(), "tune-history-tests", Guid.NewGuid().ToString("N"));
+            string directory = TestStorage.CreateDirectory("tune-history-tests");
             LoadableServicesManager.Register(new PlaylistService(new PlaylistProvider(directory)));
         }
 

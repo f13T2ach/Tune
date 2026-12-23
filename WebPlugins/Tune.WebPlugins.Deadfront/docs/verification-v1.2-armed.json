@@ -1,0 +1,50 @@
+﻿{
+    "viewport":  {
+                     "width":  542,
+                     "height":  446,
+                     "dpr":  1.5
+                 },
+    "phase":  "idle",
+    "result":  true,
+    "status":  "TRACK LOADED — Press ANALYZE",
+    "readout":  "---",
+    "rhythmStatus":  "PAUSED",
+    "rhythmClock":  "01:43.16 / 03:40.00",
+    "button":  {
+                   "disabled":  false,
+                   "label":  "ANALYZE"
+               },
+    "click":  {
+                  "enabled":  true,
+                  "context":  "uninitialized",
+                  "strong":  0,
+                  "weak":  0,
+                  "total":  0,
+                  "lastAt":  0,
+                  "error":  null
+              },
+    "progress":  {
+                     "value":  "00%",
+                     "fill":  "0%",
+                     "textLight":  "TRACK LOADED — Press ANALYZE",
+                     "textDark":  "TRACK LOADED — Press ANALYZE"
+                 },
+    "dom":  {
+                "masthead":  false,
+                "fileInput":  false,
+                "audio":  false,
+                "buttons":  [
+                                "analyzeBtn",
+                                "clickBtn"
+                            ],
+                "statsFont":  "22px",
+                "fitFont":  "19px",
+                "progressHeight":  "30px",
+                "progressBg":  "none",
+                "progressColor":  "rgb(241, 90, 34)",
+                "progressText":  "10px"
+            },
+    "chinese":  [
+
+                ]
+}

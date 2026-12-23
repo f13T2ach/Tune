@@ -19,9 +19,12 @@ or install it through MCP.
 ## Installing, enabling, navigating, and removing
 
 Open **Settings > Plugins**. **Install plugin** accepts native `.tuneplugin` archives. Selecting an
-entry lets the user disable/enable it without deleting files, or uninstall it completely. Uninstall
-removes the live page first, disposes its subscriptions/views, requests collectible-context unload,
-and deletes its store directory.
+entry lets the user press **Disable (hide this page)** without deleting files, or uninstall it
+completely. Disabling removes that plugin's ExtendView page from the switcher immediately, updates
+the page counter, and leaves the package listed as disabled so **Enable page** can activate it
+again. If the plugin's application page was open, the shell returns to its previous host page.
+Uninstall removes the live page first, disposes its subscriptions/views, requests collectible-context
+unload, and deletes its store directory.
 
 WebView2 packages are installed from their dedicated entry at **Settings > Developer tools > Import
 WebView plugin**. Because a web plugin is HTML/CSS/JavaScript rather than a binary .NET plugin, its
@@ -51,8 +54,9 @@ restores that previous host page.
 - `Tune.ExtendView.Contracts` is the only native plugin contract assembly.
   `IExtendViewPlugin.CreatePage(IExtendViewContext)` returns an `ExtendViewPage` with its own view,
   optional `ExtendViewApplicationPage` entries, and a cleanup hook. The context publishes only
-  metering, output-limiter, playback, and plugin-scoped navigation contracts. It never exposes
-  `MainViewModel`, controllers, windows, or engine objects.
+  metering, output-limiter, playback, plugin-scoped navigation, and the audio/ONNX analysis
+  contracts. It never exposes `MainViewModel`, controllers, windows, engine objects, `Music`, NAudio
+  readers, NWaves transforms, or ONNX Runtime types.
 - `Tune.ExtendView.Widgets` is a generic plugin UI toolkit shared by the host. The bundled native
   plugins use its illuminated button and slider instead of referencing host controls or resources.
 - `Tune/ExtendView/Hosting` owns manifests, extraction, validation, collectible load contexts,
@@ -65,6 +69,10 @@ restores that previous host page.
   file locks do not block removal. Contracts and the generic widget toolkit are intentionally shared.
 - WPF pack URI resource lookup is process-global. Automated WPF plugin-manager tests therefore run
   serially instead of activating the same resource assembly name in parallel contexts.
+- `Tune/Analysis` owns the analysis task stack and the only implementations that touch NAudio,
+  NWaves, and Microsoft.ML.OnnxRuntime. Each plugin activation receives a scoped
+  `IAudioAnalysisHost`; disabling, reloading, or unloading the plugin disposes its attached music
+  buffers and ONNX sessions. See the [plugin audio analysis and ONNX guide](plugin-analysis.md).
 
 ## Native package format
 
@@ -91,7 +99,9 @@ A `.tuneplugin` is a ZIP archive with `plugin.json` at its root:
 - `entryAssembly` is a managed DLL at the archive root. `entryType` is a public non-abstract class
   with a public parameterless constructor implementing `IExtendViewPlugin`.
 - Missing `type` means `native`. Private dependency DLLs may sit beside the entry DLL; contracts
-  and the shared widget toolkit come from the host.
+  and the shared widget toolkit come from the host. Additional content copied to the plugin build
+  output (for example `models/*.onnx`, tokenizer data, or image/audio assets) is packed
+  recursively with its relative path; plugins access it through `context.PluginDirectory`.
 
 A native plugin can return its ExView and optional application pages in one call:
 
@@ -169,8 +179,16 @@ A WebView2 plugin is a `.zip` archive with `plugin.json` at its root and an HTML
   rejected before extraction completes.
 - Application page ids are lower-case identifiers and must be unique within the package.
 - Every HTML page gets its own WebView2 control, lazily initialized when first shown. All controls of
-  a package share one environment under `%LOCALAPPDATA%\Tune\WebView2` and one package-scoped virtual
-  host such as `https://plugin-tune-web-livestage.tune.local/web/index.html`.
+  a package share one environment for the lifetime of the Tune process. Each process gets a private
+  browser profile created directly inside the existing system temporary directory as
+  `<temp>\Tune-WebView2-<process-id>-<guid>` and a package-scoped virtual host such as
+  `https://plugin-tune-web-livestage.tune.local/web/index.html`. Tune probes directory creation in
+  the standard local temp folder first and may use its own executable directory as a last-resort
+  writable root under restricted launch tokens. No intermediate owned folder is needed, and a
+  profile is never shared with another Tune instance or a previous run. This avoids
+  Chromium's `ERROR_BUSY` (`0x800700AA`) startup failure when another browser still holds the
+  directory lock. Startup failures are appended to `webview2.log` under the per-user Tune
+  `DeveloperTools` directory with the failing stage.
 - The native WebView2 Evergreen Runtime is required. This machine has `159.0.4402.55`; importing on
   a machine without the runtime fails with an actionable message and leaves the store unchanged.
 - Archive limits are 1024 entries, 64 MB compressed/entry, and 128 MB expanded.
@@ -193,11 +211,17 @@ window.tuneHost.exit();                  // leave an application page, like Esc
 window.tuneHost.openDevTools();          // no-op unless debugging is enabled
 ```
 
-The host posts initial and live state snapshots with playback (`isPlaying`, `playlistRevision`),
-stereo smoothed/average/peak/window values, clipping, the 16 spectrum bands, and output-limiter
-settings. Web pages can also send raw `chrome.webview.postMessage` messages with
-`source: "tune-plugin"`, `type: "navigate" | "exit" | "requestState" | "openDevTools" | "key"`.
-Messages from other sources and navigation to ids not declared in that manifest are ignored.
+The host posts initial and live state snapshots with playback (`isPlaying`, `playlistRevision`,
+`trackRevision`, `hasTrack`, `title`, `artist`, `fileName`, the 50 ms `positionSeconds` clock and
+`durationSeconds`), stereo smoothed/average/peak/window values, clipping, the 16 spectrum bands, and
+output-limiter settings. The local file path stays in the host. The same scoped context also backs a
+request/response native analysis bridge (`type: "analysis"`): native ONNX inference, WDL mono resampling
+and FFT/chroma run on Tune's task stack, with attachments, models and tensors kept as host-side handles.
+See [plugin-analysis.md](plugin-analysis.md#webview2-host-analysis-bridge) for the protocol.
+Web pages can also send raw `chrome.webview.postMessage` messages with `source: "tune-plugin"` and
+`type: "navigate" | "exit" | "requestState" | "openDevTools" | "key" | "analysis"`.
+Messages from other sources, malformed analysis handles and navigation to ids not declared in that
+manifest are ignored or rejected.
 
 `Esc` and `F12` keydown events in an application page are forwarded to the host. The host also
 handles them at the window level when focus is outside the browser surface. Disabling debugging
@@ -215,7 +239,9 @@ single developer option.
    `debug_set_enabled` tool. When on, F12 opens the current WebView2 ExView or plugin application
    page in Edge DevTools. Native pages have no WebView2 DevTools and ignore F12.
 
-Developer settings persist at `%LOCALAPPDATA%\Tune\DeveloperTools\settings.json`. The MCP server
+Developer settings persist in the single canonical file
+`%LOCALAPPDATA%\Tune\DeveloperTools\settings.json`; a failed write is reported explicitly and is
+never redirected to a second configuration file. The MCP server
 binds only `127.0.0.1`, defaults to port `37821`, is disabled by default, and starts automatically on
 later launches when left enabled. Its Streamable HTTP endpoint is `http://127.0.0.1:37821/mcp`.
 An MCP client entry looks like:
@@ -234,11 +260,17 @@ The server uses the official `ModelContextProtocol.AspNetCore` SDK and exposes t
 | WebView/DevTools | `webview_open_devtools`, `webview_inspect`, `webview_evaluate`, `webview_devtools_call` |
 | Navigation | `app_navigate_plugin_page`, `app_navigate_host_page`, `app_exit_plugin_page` |
 
-`plugin_install` accepts either archive type by absolute local path. Lifecycle calls marshal to the
-WPF dispatcher, so pages appear, disappear, and restore the current navigation on the UI thread.
-WebView tools accept an optional `targetId` from `webview_list_targets`; when omitted they pick the
-currently visible WebView2 surface. `webview_devtools_call` forwards any Chrome DevTools Protocol
-method and parameters JSON. The debug switch, WebView2 API evaluation, DOM inspect, and CDP call are
-local developer capabilities: leave MCP disabled when another process should not have them.
+`plugin_install` accepts either archive type by absolute local path: native `.tuneplugin` or
+WebView2 `.zip`; it validates the suffix against the manifest and activates the package immediately.
+`plugin_disable` hides the plugin's page without deleting its files, and `plugin_enable` restores it;
+only `plugin_uninstall` deletes the installed package. Lifecycle calls marshal to the WPF dispatcher,
+so pages appear, disappear, and restore the current navigation on the UI thread. WebView tools accept
+an optional `targetId` from `webview_list_targets`; when omitted they pick the currently visible
+WebView2 surface. `webview_devtools_call` forwards any Chrome DevTools Protocol method and parameters
+JSON. The debug switch, WebView2 API evaluation, DOM inspect, and CDP call are local developer
+capabilities: leave MCP disabled when another process should not have them.
+
+For a copy-ready LLM operating prompt, exact tool arguments, and the disable/enable/uninstall
+verification sequence, see the [MCP plugin operations quick reference](mcp-plugin-operations.md).
 
 See [Developer tools and MCP](../Tune/DeveloperTools/README.md) for the implementation map.

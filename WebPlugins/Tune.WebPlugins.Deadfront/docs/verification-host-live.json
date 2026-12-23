@@ -1,0 +1,296 @@
+{
+  "beats": 4,
+  "downbeats": 1,
+  "snapshots": [
+    {
+      "at": 67405.29999999702,
+      "clock": "00:03.72 / 00:32.00",
+      "status": "PLAYING",
+      "position": 3.73,
+      "playing": true
+    },
+    {
+      "at": 67626.89999999851,
+      "clock": "00:03.95 / 00:32.00",
+      "status": "PLAYING",
+      "position": 3.95,
+      "playing": true
+    },
+    {
+      "at": 67846.89999999851,
+      "clock": "00:04.17 / 00:32.00",
+      "status": "PLAYING",
+      "position": 4.17,
+      "playing": true
+    },
+    {
+      "at": 68066.79999999702,
+      "clock": "00:04.36 / 00:32.00",
+      "status": "PLAYING",
+      "position": 4.36,
+      "playing": true
+    },
+    {
+      "at": 68285.5,
+      "clock": "00:04.54 / 00:32.00",
+      "status": "PLAYING",
+      "position": 4.61,
+      "playing": true
+    },
+    {
+      "at": 68506.29999999702,
+      "clock": "00:04.79 / 00:32.00",
+      "status": "PLAYING",
+      "position": 4.8,
+      "playing": true
+    },
+    {
+      "at": 68727.10000000149,
+      "clock": "00:05.04 / 00:32.00",
+      "status": "PLAYING",
+      "position": 5.04,
+      "playing": true
+    },
+    {
+      "at": 68948.5,
+      "clock": "00:05.23 / 00:32.00",
+      "status": "PLAYING",
+      "position": 5.23,
+      "playing": true
+    },
+    {
+      "at": 69166.70000000298,
+      "clock": "00:05.42 / 00:32.00",
+      "status": "PLAYING",
+      "position": 5.42,
+      "playing": true
+    },
+    {
+      "at": 69388.60000000149,
+      "clock": "00:05.69 / 00:32.00",
+      "status": "PLAYING",
+      "position": 5.69,
+      "playing": true
+    },
+    {
+      "at": 69606.89999999851,
+      "clock": "00:05.92 / 00:32.00",
+      "status": "PLAYING",
+      "position": 5.92,
+      "playing": true
+    },
+    {
+      "at": 69707.10000000149,
+      "clock": "00:05.99 / 00:32.00",
+      "status": "PLAYING",
+      "position": 5.99,
+      "playing": true
+    }
+  ],
+  "result": {
+    "duration": 32,
+    "sampleRate": 22050,
+    "samples": 705600,
+    "trackRevision": 1,
+    "bpm": 120,
+    "bpmDisplay": 120,
+    "stability": 1,
+    "meter": 4,
+    "meterSource": "downbeats",
+    "beats": [
+      0.02,
+      0.52,
+      1.02,
+      1.52,
+      2.02,
+      2.52,
+      3,
+      3.52,
+      4.02,
+      4.52,
+      5.02,
+      5.52,
+      6.02,
+      6.52,
+      7,
+      7.52,
+      8.02,
+      8.52,
+      9.02,
+      9.52,
+      10.02,
+      10.52,
+      11,
+      11.52,
+      12.02,
+      12.52,
+      13,
+      13.52,
+      14.02,
+      14.52,
+      15,
+      15.52,
+      16.02,
+      16.52,
+      17.02,
+      17.52,
+      18.02,
+      18.52,
+      19,
+      19.52,
+      20.02,
+      20.52,
+      21.02,
+      21.52,
+      22.02,
+      22.52,
+      23.02,
+      23.52,
+      24.02,
+      24.52,
+      25.02,
+      25.52,
+      26.02,
+      26.52,
+      27.02,
+      27.52,
+      28.02,
+      28.52,
+      29.02,
+      29.52,
+      30.02,
+      30.52,
+      31.02,
+      31.52,
+      32
+    ],
+    "downbeats": [
+      0.02,
+      2.02,
+      4.02,
+      6.02,
+      8.02,
+      10.02,
+      12.02,
+      14.02,
+      16.02,
+      18.02,
+      20.02,
+      22.02,
+      24.02,
+      26.02,
+      28.02,
+      30.02,
+      32
+    ],
+    "beatConfidence": 0.9624929589673306,
+    "downbeatConfidence": 0.9868024264953625,
+    "key": {
+      "tonic": 9,
+      "root": "A",
+      "mode": "minor",
+      "modeLabel": "MINOR",
+      "modeZh": "小调",
+      "zh": "A 小调",
+      "camelot": "8A",
+      "fit": 0.831204943855617,
+      "reliable": true,
+      "alternative": {
+        "tonic": 9,
+        "root": "A",
+        "mode": "major",
+        "modeLabel": "MAJOR",
+        "zh": "A 大调",
+        "camelot": "11B",
+        "fit": 0.7546965190831456
+      },
+      "chroma": [
+        0.07512618126273342,
+        0.01284831084963376,
+        0.1512158543166811,
+        0.01236713541969011,
+        0.20673752602487783,
+        0.11305164488261092,
+        0.013088390158835997,
+        0.013715861704096718,
+        0.04311984742942255,
+        0.27739681113337844,
+        0.026520607896670965,
+        0.05481182892136803
+      ],
+      "frames": 345
+    },
+    "model": {
+      "name": "Beat This! small",
+      "variant": "small",
+      "runtime": "Tune native ONNX Runtime (host)",
+      "execution": "Host analysis queue",
+      "precision": "float32",
+      "chunkFrames": 1500,
+      "fps": 50,
+      "inputNames": [
+        "spectrogram"
+      ],
+      "outputNames": [
+        "beat",
+        "downbeat"
+      ],
+      "melInputName": "audio_pcm",
+      "melOutputName": "mel_spectrogram"
+    },
+    "timing": {
+      "startedAt": 10196.79999999702,
+      "decodeMs": 33.80000000447035,
+      "resampleMs": 46.20000000298023,
+      "modelsMs": 476.79999999701977,
+      "melMs": 68.20000000298023,
+      "keyMs": 191,
+      "beatMs": 1534.8999999985099,
+      "totalMs": 2391.3000000044703
+    },
+    "track": {
+      "artist": "--",
+      "durationSeconds": 32,
+      "fileName": "deadfront-120-am.wav",
+      "hasTrack": true,
+      "isPlaying": true,
+      "playlistRevision": 0,
+      "positionSeconds": 2.5007482,
+      "title": "deadfront-120-am",
+      "trackRevision": 1
+    }
+  },
+  "hostPlayback": {
+    "artist": "--",
+    "durationSeconds": 32,
+    "fileName": "deadfront-120-am.wav",
+    "hasTrack": true,
+    "isPlaying": true,
+    "playlistRevision": 0,
+    "positionSeconds": 5.99,
+    "title": "deadfront-120-am",
+    "trackRevision": 1
+  },
+  "phase": "done",
+  "status": "READY — deadfront-120-am",
+  "button": {
+    "disabled": false,
+    "label": "RE-ANALYZE"
+  },
+  "engineTag": "HOST ONNX · READY",
+  "readout": "120",
+  "dom": {
+    "masthead": false,
+    "fileInput": false,
+    "audio": false,
+    "buttons": [
+      "analyzeBtn"
+    ],
+    "statsFont": "22px",
+    "labelFont": "9px",
+    "fitFont": "19px",
+    "statusFont": "9.5px",
+    "progressBackground": "none",
+    "progressColor": "rgb(241, 90, 34)"
+  }
+}

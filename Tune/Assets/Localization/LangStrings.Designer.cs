@@ -233,6 +233,12 @@ namespace Tune.Assets.Localization {
 
         /// <summary>Looks up the localized copy-client-config button.</summary>
         public static string PluginCopyConfig => ResourceManager.GetString("PluginCopyConfig", resourceCulture);
+
+        /// <summary>Looks up the button label that disables a package and hides its page.</summary>
+        public static string PluginDisableSelected => ResourceManager.GetString("PluginDisableSelected", resourceCulture);
+
+        /// <summary>Looks up the button label that enables a hidden package page again.</summary>
+        public static string PluginEnableSelected => ResourceManager.GetString("PluginEnableSelected", resourceCulture);
         
         /// <summary>
         ///   查找类似 Audio 的本地化字符串。

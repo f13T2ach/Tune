@@ -495,24 +495,44 @@ namespace Tune.ExtendView.Hosting
 
         private ILoadedExtendViewPlugin CreateLoadedPlugin(string directory, ExtendViewManifest manifest)
         {
-            if (manifest.Kind == ExtendViewPluginKind.WebView2)
+            ExtendViewContext? scopedContext = null;
+            IExtendViewContext scoped = _context;
+            if (_context is ExtendViewContext hostContext)
             {
-                if (_webRenderer == null)
-                    throw new InvalidDataException("WebView2 plugin rendering is not available in this host.");
-
-                IExtendViewContext scoped = _context is ExtendViewContext hostContext
-                    ? hostContext.ForPlugin(manifest.Id)
-                    : _context;
-                ExtendViewPage page = _webRenderer.CreatePage(
-                    new WebViewPluginRenderRequest(manifest, directory, scoped))
-                    ?? throw new InvalidDataException("The WebView2 renderer returned no page.");
-                if (!string.Equals(page.Id, manifest.Id, StringComparison.Ordinal))
-                    throw new InvalidDataException("The WebView2 page id does not match the manifest id.");
-
-                return new LoadedWebExtendViewPlugin(manifest, page);
+                ExtendViewContext candidate = hostContext.ForPlugin(manifest.Id, directory);
+                if (!ReferenceEquals(candidate, hostContext))
+                {
+                    scopedContext = candidate;
+                    scoped = candidate;
+                }
             }
 
-            return LoadedExtendViewPlugin.Load(directory, manifest, _context);
+            try
+            {
+                if (manifest.Kind == ExtendViewPluginKind.WebView2)
+                {
+                    if (_webRenderer == null)
+                        throw new InvalidDataException("WebView2 plugin rendering is not available in this host.");
+
+                    ExtendViewPage page = _webRenderer.CreatePage(
+                        new WebViewPluginRenderRequest(manifest, directory, scoped))
+                        ?? throw new InvalidDataException("The WebView2 renderer returned no page.");
+                    if (!string.Equals(page.Id, manifest.Id, StringComparison.Ordinal))
+                    {
+                        page.Dispose();
+                        throw new InvalidDataException("The WebView2 page id does not match the manifest id.");
+                    }
+
+                    return new LoadedWebExtendViewPlugin(manifest, page, scopedContext);
+                }
+
+                return LoadedExtendViewPlugin.Load(directory, manifest, scoped, scopedContext);
+            }
+            catch
+            {
+                scopedContext?.Dispose();
+                throw;
+            }
         }
 
         private static ExtendViewPluginInfo CreateLoadedInfo(ExtendViewManifest manifest, ExtendViewPage page) =>

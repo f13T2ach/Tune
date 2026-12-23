@@ -1,6 +1,7 @@
 using System.IO;
 
 using Tune.Models.Lyric;
+using Tune.Tests.Helpers;
 using Xunit;
 
 namespace Tune.Tests.Models.Lyric
@@ -8,8 +9,7 @@ namespace Tune.Tests.Models.Lyric
     /// <summary>Verifies how lyrics that share a timestamp are read back.</summary>
     public class LrcLyricTests : IDisposable
     {
-        private readonly string _filePath =
-            Path.Combine(Path.GetTempPath(), $"tune-lrc-{Guid.NewGuid():N}.lrc");
+        private readonly string _filePath = TestStorage.CreateFilePath("tune-lrc", ".lrc");
 
         /// <summary>Removes the temporary lyric file of this test.</summary>
         public void Dispose()

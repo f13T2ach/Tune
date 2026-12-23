@@ -1,6 +1,7 @@
 using System.IO;
 
 using Tune.Persistence.EqualizerStorage;
+using Tune.Tests.Helpers;
 using Xunit;
 
 namespace Tune.Tests.Persistence.EqualizerStorage
@@ -8,8 +9,7 @@ namespace Tune.Tests.Persistence.EqualizerStorage
     /// <summary>Verifies how <see cref="EqualizerPresetStore"/> keeps its presets.</summary>
     public class EqualizerPresetStoreTests : IDisposable
     {
-        private readonly string _filePath =
-            Path.Combine(Path.GetTempPath(), $"tune-eq-{Guid.NewGuid():N}.json");
+        private readonly string _filePath = TestStorage.CreateFilePath("tune-eq", ".json");
 
         /// <summary>Removes the temporary preset file of this test.</summary>
         public void Dispose()

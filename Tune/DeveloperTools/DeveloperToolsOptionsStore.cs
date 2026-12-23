@@ -1,4 +1,5 @@
 using System.IO;
+using System.Text;
 using System.Text.Json;
 
 namespace Tune.DeveloperTools
@@ -57,14 +58,45 @@ namespace Tune.DeveloperTools
             }
         }
 
-        /// <summary>Writes options through a sibling temporary file so a crash cannot leave half a document.</summary>
+        /// <summary>
+        /// Writes the single canonical settings file in place. No sibling temporary file or fallback
+        /// location is used: if this exact file cannot be written, the caller gets an explicit error
+        /// and the in-memory options are not changed.
+        /// </summary>
         public void Save(DeveloperToolsOptions options)
         {
-            string directory = Path.GetDirectoryName(FilePath)!;
-            Directory.CreateDirectory(directory);
-            string temporary = FilePath + ".tmp";
-            File.WriteAllText(temporary, JsonSerializer.Serialize(options, JsonOptions));
-            File.Move(temporary, FilePath, overwrite: true);
+            string json = JsonSerializer.Serialize(options, JsonOptions);
+            try
+            {
+                string directory = Path.GetDirectoryName(FilePath)!;
+                Directory.CreateDirectory(directory);
+                using var stream = new FileStream(FilePath, FileMode.OpenOrCreate, FileAccess.Write, FileShare.Read);
+                stream.SetLength(0);
+                using var writer = new StreamWriter(stream, new UTF8Encoding(encoderShouldEmitUTF8Identifier: false), leaveOpen: true);
+                writer.Write(json);
+                writer.Flush();
+                stream.Flush(flushToDisk: true);
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or NotSupportedException or System.Security.SecurityException)
+            {
+                throw new DeveloperToolsSettingsException(
+                    $"Could not save developer settings to '{FilePath}'. The change was not applied. Check write permission for this file and its directory. {ex.Message}",
+                    FilePath,
+                    ex);
+            }
         }
+    }
+
+    /// <summary>Reports a failed write to Tune's one canonical developer-settings file.</summary>
+    public sealed class DeveloperToolsSettingsException : IOException
+    {
+        public DeveloperToolsSettingsException(string message, string settingsPath, Exception innerException)
+            : base(message, innerException)
+        {
+            SettingsPath = settingsPath;
+        }
+
+        /// <summary>Gets the single settings file that could not be written.</summary>
+        public string SettingsPath { get; }
     }
 }
